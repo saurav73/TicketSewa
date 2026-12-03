@@ -2,6 +2,10 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-03
+- README: the API overview intro now records the re-verification date (2026-12-03); all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapping`) still present across the 6 controllers, including the 3 ticket endpoints
+- Re-verified: `backend/.env.example` still matches `application.yml` key for key — all 14 variables present; the code map still matches the sources (36 main Java files in 8 packages — event 8, ticket 6, user 5, order 5, common 3, payment 3, security 3, config 2, plus the application class — plus 3 integration tests for 39 Java files total; 17 frontend sources, 9 pages, 9 routes); no shipped work since 2026-11-25, so no user-facing change in this entry
+
 ## 2026-11-25
 - README: the API overview intro now records the re-verification date (2026-11-25); all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapping`) still present across the 6 controllers, including the 3 ticket endpoints
 - Re-verified: `backend/.env.example` still matches `application.yml` key for key — all 14 variables present; the code map still matches the sources (36 main Java files in 8 packages — event, ticket, user, order, common, payment, security, config — plus the application class; 17 frontend sources, 9 pages, 9 routes)
