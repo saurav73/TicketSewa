@@ -1,3 +1,10 @@
+# Docker Compose: the full local stack (see README.md for the quickstart).
+#   db       — MySQL 8.0 on 3306, healthchecked with mysqladmin ping; the
+#               backend waits until the database is healthy. Data lives in
+#               the ts_mysql volume.
+#   backend  — Spring Boot API on 8080, demo mode on, FRONTEND_URL set to
+#               the frontend on 3000.
+#   frontend — Vite-built React SPA served by nginx on 3000 (container 80).
 services:
   db:
     image: mysql:8.0
