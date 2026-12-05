@@ -1,3 +1,7 @@
+# Backend Dockerfile (used by docker-compose.yml).
+# Multi-stage build: Maven packages the Spring Boot jar, then a slim JRE
+# image runs it on port 8080. The root Dockerfile is the same build retargeted
+# at Hugging Face Spaces (port 7860 via PORT); this one is the Compose API.
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY pom.xml ./
