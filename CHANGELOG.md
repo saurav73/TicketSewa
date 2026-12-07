@@ -2,6 +2,10 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-07
+- README: the API overview intro now records the re-verification date (2026-12-07); all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapping`) still present across the 6 controllers, including the 3 ticket endpoints
+- Re-verified: versions still match the README (Spring Boot 3.2.5, jjwt 0.12.6, ZXing 3.5.3, React 18.3.1, Vite 5.4.0, React Router 6.23.1); `backend/.env.example` still matches `application.yml` key for key — all 14 variables present; the code map still matches the sources (36 main Java files plus 3 integration tests; 17 frontend sources, 9 pages, 9 routes); the seat-hold expiry job still runs every minute (`@Scheduled(fixedDelay = 60_000)`) with the 30-minute hold (`RESERVATION_MINUTES = 30`); the race test still asserts 20 threads x 5 seats on a 50-seat tier -> exactly 10 succeed; no TODO/FIXME markers or `console.log` leftovers in the sources; no shipped work since 2026-11-25, so no user-facing change in this entry
+
 ## 2026-12-06
 - `backend/.env.example`: the `JWT_SECRET` placeholder is now the 51-char value already used as the docker-compose.yml fallback, and its comment states the 32-character minimum jjwt 0.12.x enforces for HMAC keys (`Keys.hmacShaKeyFor` throws `WeakKeyException` below it) — the old 33-char placeholder cleared the floor by a single character, so a future edit could have broken auth on boot. The `application.yml` default (52 chars) and compose fallback (51 chars) were already fine and are untouched
 - README: the API overview intro now records the re-verification date (2026-12-06); all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapping`) still present across the 6 controllers, including the 3 ticket endpoints
