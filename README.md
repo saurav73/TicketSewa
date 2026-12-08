@@ -124,7 +124,7 @@ The table below covers all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapp
 | `POST /api/organizer/events` | ORGANIZER+ | Create event + tiers |
 | `GET /api/organizer/events` | ORGANIZER+ | Own events + sales |
 | `POST /api/organizer/events/{id}/cancel` | ORGANIZER+ | Cancel an event |
-| `POST /api/orders` | user | Create order, reserve seats (idempotency key) |
+| `POST /api/orders` | user | Create order, reserve seats — `idempotencyKey` is a JSON body field (optional: the server generates a UUID when omitted); a retried request with the same key returns the original order instead of reserving twice |
 | `GET /api/orders/mine` | user | Own orders |
 | `GET /api/orders/{id}` | owner | Single order detail |
 | `GET /api/health` | – | Liveness probe for cloud health checks |
