@@ -2,6 +2,11 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-08
+
+- README: the `POST /api/orders` row now documents the idempotency key as a JSON body field (`idempotencyKey`, optional — the server generates a UUID when omitted), with retried requests returning the original order
+- Re-verified: versions still match the README (Spring Boot 3.2.5, jjwt 0.12.6, ZXing 3.5.3, React 18.3.1, Vite 5.4.0, React Router 6.23.1); `backend/.env.example` still matches `application.yml` key for key — all 14 variables present; the code map still matches the sources (36 main Java files in 8 packages plus 3 integration tests; 17 frontend sources, 9 pages, 9 routes; 21 handler mappings — 11 `@GetMapping` + 10 `@PostMapping` — across the 6 controllers); the seat-hold expiry job still runs every minute (`@Scheduled(fixedDelay = 60_000)`) with the 30-minute hold (`RESERVATION_MINUTES = 30`); the backend still seeds the same 2 events and 3 demo accounts, and the frontend demo mirror still holds the 6-event catalogue with relative dates 21–53 days out; the SSE seat stream, demo-pay flow and check-in flow (`ADMITTED` / `ALREADY_USED`) still match the README; every backend Java file still carries a class docblock and every frontend source still carries a header comment; no TODO/FIXME markers or `console.log` leftovers in the sources; no shipped work since 2026-11-25, so no user-facing change in this entry
+
 ## 2026-12-07
 - README: the API overview intro now records the re-verification date (2026-12-07); all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapping`) still present across the 6 controllers, including the 3 ticket endpoints
 - Re-verified: versions still match the README (Spring Boot 3.2.5, jjwt 0.12.6, ZXing 3.5.3, React 18.3.1, Vite 5.4.0, React Router 6.23.1); `backend/.env.example` still matches `application.yml` key for key — all 14 variables present; the code map still matches the sources (36 main Java files plus 3 integration tests; 17 frontend sources, 9 pages, 9 routes); the seat-hold expiry job still runs every minute (`@Scheduled(fixedDelay = 60_000)`) with the 30-minute hold (`RESERVATION_MINUTES = 30`); the race test still asserts 20 threads x 5 seats on a 50-seat tier -> exactly 10 succeed; no TODO/FIXME markers or `console.log` leftovers in the sources; no shipped work since 2026-11-25, so no user-facing change in this entry
