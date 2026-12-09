@@ -43,6 +43,7 @@ public class SecurityConfig {
         .cors(c -> c.configurationSource(corsSource()))
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(a -> a
+            .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
             .requestMatchers("/api/auth/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/events", "/api/events/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/payments/demo/enabled").permitAll()
