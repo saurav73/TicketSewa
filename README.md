@@ -119,7 +119,7 @@ The table below covers all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapp
 |---|---|---|
 | `POST /api/auth/register` · `POST /api/auth/login` | – | JWT auth |
 | `GET /api/auth/me` | user | Current user profile (name, email, role) |
-| `GET /api/events` · `GET /api/events/{id}` | – | Published events |
+| `GET /api/events` · `GET /api/events/{id}` | – | Published events, soonest first; the list is a Spring `Page` (default `size=12`, override with `?page=` / `?size=`, e.g. the SPA asks for `size=24`) |
 | `GET /api/events/{id}/seats/stream` | – | SSE live seat counts |
 | `POST /api/organizer/events` | ORGANIZER+ | Create event + tiers |
 | `GET /api/organizer/events` | ORGANIZER+ | Own events + sales |
