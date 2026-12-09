@@ -136,6 +136,18 @@ The table below covers all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapp
 | `GET /api/tickets/mine` · `GET /api/tickets/{id}/qr` | owner | Tickets + QR PNG |
 | `POST /api/checkin` | organizer of event | Atomic gate check-in |
 
+**Request bodies** (JSON): register takes `name`, `email`, `password`
+(min. 6 characters) and an optional `role` (`ATTENDEE` by default, or
+`ORGANIZER`; self-registering as `ADMIN` is rejected with 403, a duplicate
+email with 409); login takes `email` + `password` and both return
+`{token, name, email, role}`. Creating an event takes `title`, `venue`,
+`city`, `startsAt` (must be in the future) and at least one tier
+(`name`, `priceNpr` >= 0, `quantity` >= 1), with optional `description`,
+`endsAt` and `bannerUrl`. Creating an order takes `eventId`, `tierId` and
+`quantity` (1-10 per order) plus the optional `idempotencyKey` above.
+Payment calls take `oid`/`amt`/`refId` (verify), `oid` (failed) or
+`orderId` (demo pay); check-in takes the ticket `code`.
+
 ## Code map
 
 - **Backend controllers (6):** `AuthController`, `EventController`, `CheckoutController`, `PaymentController`, `TicketController`, `HealthController` — counted from `backend/src/main/java/com/ticketsewa/`.
