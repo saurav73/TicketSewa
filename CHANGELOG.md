@@ -2,6 +2,11 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-09
+
+- Security fix: `GET /api/auth/me` now requires authentication — the blanket `permitAll` on `/api/auth/**` also covered it, so an unauthenticated request reached the controller with a null principal instead of being rejected
+- README: the API overview now documents `GET /api/events` pagination (Spring `Page`, default `size=12`, soonest first), the JSON request bodies and validation limits (register/login fields and role rules, event + tier requirements, 1-10 tickets per order, payment/check-in fields), and the error response shape (`{"error", "status"}` with the 400/401/403/404/409 meanings)
+
 ## 2026-12-08
 
 - README: the `POST /api/orders` row now documents the idempotency key as a JSON body field (`idempotencyKey`, optional — the server generates a UUID when omitted), with retried requests returning the original order
