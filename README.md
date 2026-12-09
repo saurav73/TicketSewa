@@ -148,6 +148,14 @@ email with 409); login takes `email` + `password` and both return
 Payment calls take `oid`/`amt`/`refId` (verify), `oid` (failed) or
 `orderId` (demo pay); check-in takes the ticket `code`.
 
+**Errors:** domain and validation failures return JSON
+`{"error": "...", "status": <code>}` (`GlobalExceptionHandler`). Codes in
+use: 400 malformed/invalid request (validation reports only the first
+field error, as `field: message`), 401 bad login, 403 logged in but not
+allowed (wrong owner/role, demo pay while demo mode is off), 404 missing
+or unpublished resource, 409 conflict (duplicate email, not enough seats
+left in the tier).
+
 ## Code map
 
 - **Backend controllers (6):** `AuthController`, `EventController`, `CheckoutController`, `PaymentController`, `TicketController`, `HealthController` — counted from `backend/src/main/java/com/ticketsewa/`.
