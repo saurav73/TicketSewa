@@ -2,6 +2,10 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-10
+
+- README: added a Changelog section linking to this file
+
 ## 2026-12-09
 
 - Security fix: `GET /api/auth/me` now requires authentication — the blanket `permitAll` on `/api/auth/**` also covered it, so an unauthenticated request reached the controller with a null principal instead of being rejected
