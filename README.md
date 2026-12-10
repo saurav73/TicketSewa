@@ -196,6 +196,10 @@ every deployed environment, or anyone with the default can forge tokens.
 the app runs fully in-browser in demo mode), `VITE_DEMO_MODE` (`true` forces
 demo mode even when `VITE_API_URL` is set).
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for dated project changes.
+
 ## Tech
 
 Java 17 · Spring Boot 3.2.5 (Web, Data JPA, Security, Validation) · MySQL 8
