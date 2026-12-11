@@ -93,7 +93,10 @@ cd frontend && npm install && npm run dev   # → http://localhost:5173
 
 The backend seeds two events (`Himalayan Beats` and `Kathmandu Tech Summit
 2026`); the full six-event catalogue lives in the frontend's in-browser demo
-mirror (`frontend/src/demoApi.js`), used when `VITE_API_URL` is unset.
+mirror (`frontend/src/demoApi.js`), used when `VITE_API_URL` is unset. The
+mirror covers 19 of the 21 endpoints: `GET /api/health` is a cloud liveness
+probe the SPA never calls, and `GET /api/tickets/{id}/qr` is generated
+client-side (`demoQrDataUrl`) in demo mode, so neither needs mirroring.
 
 **Try the full flow:** login as fan → open *Himalayan Beats* → buy 2 General tickets →
 *Demo pay* → *My Tickets* shows QR codes → login as organizer → *Check-in* tab →
