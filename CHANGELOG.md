@@ -2,6 +2,12 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-11
+
+- README: the demo mirror's coverage is now stated precisely — it mirrors 19 of the 21 endpoints; `GET /api/health` is a cloud liveness probe the SPA never calls, and `GET /api/tickets/{id}/qr` is generated client-side (`demoQrDataUrl`) in demo mode, so neither needs mirroring (corrects the looser "covers all 21 endpoints" wording in the 2026-11-12 entry); the live-seat stream is also documented as simulated in demo mode (`sseSubscribe` delivers a single empty update after 500 ms instead of opening an `EventSource`)
+- README: the API overview intro now records the re-verification date (2026-12-11); all 21 handler mappings (11 `@GetMapping` + 10 `@PostMapping`) still present across the 6 controllers, including the 3 ticket endpoints
+- Re-verified: versions still match the README (Spring Boot 3.2.5, jjwt 0.12.6, ZXing 3.5.3, React 18.3.1, Vite 5.4.0, React Router 6.23.1); `backend/.env.example` still matches `application.yml` key for key — all 14 variables present; the code map still matches the sources (36 main Java files in 8 packages — event 8, ticket 6, user 5, order 5, common 3, payment 3, security 3, config 2, plus the application class — plus 3 integration tests; 17 frontend sources, 9 pages, 9 routes); the seat-hold expiry job still runs every minute (`@Scheduled(fixedDelay = 60_000)`) with the 30-minute hold (`RESERVATION_MINUTES = 30`); the backend still seeds the same 2 events (Himalayan Beats with its General tier, Kathmandu Tech Summit 2026) and 3 demo accounts, and the frontend demo mirror still holds the 6-event catalogue with relative dates 21–53 days out, sorted soonest-first; the SPA still asks for `size=24` on the event list (default `size=12` in the controller); `GET /api/auth/me` still requires authentication while the rest of `/api/auth/**`, `GET /api/events/**`, demo-enabled and health stay public; register still requires a 6-character minimum password and orders still cap quantity at 1–10; every backend Java file still carries a class docblock and every frontend source still carries a header comment; no TODO/FIXME markers or `console.log` leftovers in the sources; no shipped work since 2026-11-25, so no user-facing change in this entry
+
 ## 2026-12-10
 
 - README: added a Changelog section linking to this file
