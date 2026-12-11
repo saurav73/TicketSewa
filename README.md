@@ -96,7 +96,9 @@ The backend seeds two events (`Himalayan Beats` and `Kathmandu Tech Summit
 mirror (`frontend/src/demoApi.js`), used when `VITE_API_URL` is unset. The
 mirror covers 19 of the 21 endpoints: `GET /api/health` is a cloud liveness
 probe the SPA never calls, and `GET /api/tickets/{id}/qr` is generated
-client-side (`demoQrDataUrl`) in demo mode, so neither needs mirroring.
+client-side (`demoQrDataUrl`) in demo mode, so neither needs mirroring. In
+demo mode the live-seat stream is simulated too: `sseSubscribe` delivers a
+single empty update after 500 ms instead of opening an `EventSource`.
 
 **Try the full flow:** login as fan → open *Himalayan Beats* → buy 2 General tickets →
 *Demo pay* → *My Tickets* shows QR codes → login as organizer → *Check-in* tab →
