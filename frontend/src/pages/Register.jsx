@@ -27,9 +27,9 @@ export default function Register() {
       <h1>Sign up</h1>
       <form className="form" onSubmit={submit}>
         {error && <div className="alert error">{error}</div>}
-        <label>Name<input value={name} onChange={e => setName(e.target.value)} required /></label>
-        <label>Email<input value={email} onChange={e => setEmail(e.target.value)} type="email" required /></label>
-        <label>Password (min 6)<input value={password} onChange={e => setPassword(e.target.value)} type="password" required /></label>
+        <label>Name<input value={name} onChange={e => setName(e.target.value)} autoComplete="name" required /></label>
+        <label>Email<input value={email} onChange={e => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
+        <label>Password (min 6)<input value={password} onChange={e => setPassword(e.target.value)} type="password" autoComplete="new-password" minLength={6} required /></label>
         <label>I want to…
           <select value={role} onChange={e => setRole(e.target.value)}>
             <option value="ATTENDEE">Buy tickets</option>
