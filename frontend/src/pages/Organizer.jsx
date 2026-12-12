@@ -26,7 +26,7 @@ function CheckinBox() {
       <h3 style={{ marginTop: 0 }}>Gate check-in</h3>
       <p className="muted">Type or scan a ticket code. A ticket can only be admitted once.</p>
       <form onSubmit={scan} className="row">
-        <input value={code} onChange={e => setCode(e.target.value)} placeholder="TS-XXXXXXXX"
+        <input value={code} onChange={e => setCode(e.target.value)} placeholder="TS-XXXXXXXX" aria-label="Ticket code" autoComplete="off"
           style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', fontSize: 16, textTransform: 'uppercase', width: 220 }} />
         <button className="btn" type="submit">Check in</button>
       </form>
@@ -78,13 +78,13 @@ function CreateEvent({ onCreated }) {
       <h4>Ticket tiers</h4>
       {tiers.map((t, i) => (
         <div className="row" key={i}>
-          <input placeholder="Name" value={t.name} onChange={e => setTier(i, 'name', e.target.value)}
+          <input placeholder="Name" aria-label={`Tier ${i + 1} name`} value={t.name} onChange={e => setTier(i, 'name', e.target.value)}
             style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', flex: 2 }} />
-          <input placeholder="Price (Rs)" type="number" min="0" value={t.priceNpr} onChange={e => setTier(i, 'priceNpr', e.target.value)}
+          <input placeholder="Price (Rs)" aria-label={`Tier ${i + 1} price in rupees`} type="number" min="0" value={t.priceNpr} onChange={e => setTier(i, 'priceNpr', e.target.value)}
             style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', flex: 1 }} />
-          <input placeholder="Qty" type="number" min="1" value={t.quantity} onChange={e => setTier(i, 'quantity', e.target.value)}
+          <input placeholder="Qty" aria-label={`Tier ${i + 1} quantity`} type="number" min="1" value={t.quantity} onChange={e => setTier(i, 'quantity', e.target.value)}
             style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', flex: 1 }} />
-          {tiers.length > 1 && <button type="button" className="btn ghost" onClick={() => setTiers(tiers.filter((_, j) => j !== i))}>✕</button>}
+          {tiers.length > 1 && <button type="button" className="btn ghost" onClick={() => setTiers(tiers.filter((_, j) => j !== i))} aria-label={`Remove tier ${i + 1}`}>✕</button>}
         </div>
       ))}
       <div><button type="button" className="btn ghost" onClick={() => setTiers([...tiers, { name: '', priceNpr: 500, quantity: 100 }])}>+ Add tier</button></div>
