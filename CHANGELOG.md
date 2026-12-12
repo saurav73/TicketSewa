@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-12
+
+- Frontend a11y: placeholder-only inputs now have accessible names — the home event search (`type="search"` + `aria-label`), the organizer gate check-in code box, and the per-tier name/price/quantity inputs in the create-event form (labelled by tier number); the icon-only remove-tier button is labelled too (commit c486c6a)
+- Frontend a11y: the EventDetail quantity stepper buttons (bare `−`/`+` symbols) get `aria-label`s with the count in an `aria-live` region, and FAQ toggles expose `aria-expanded` with the `+/−` glyph hidden from assistive tech (commit 1885f39)
+- Frontend forms: login and register fields carry `autoComplete` hints (`email`, `current-password`, `name`, `new-password`) so browsers and password managers can fill/save them, and the register password has `minLength={6}` matching the backend's 6-character rule (commit 16490a3)
+- Verified: `npm ci && npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed); no backend or API changes today
+
 ## 2026-12-11
 
 - README: the demo mirror's coverage is now stated precisely — it mirrors 19 of the 21 endpoints; `GET /api/health` is a cloud liveness probe the SPA never calls, and `GET /api/tickets/{id}/qr` is generated client-side (`demoQrDataUrl`) in demo mode, so neither needs mirroring (corrects the looser "covers all 21 endpoints" wording in the 2026-11-12 entry); the live-seat stream is also documented as simulated in demo mode (`sseSubscribe` delivers a single empty update after 500 ms instead of opening an `EventSource`)
