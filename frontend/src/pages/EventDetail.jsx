@@ -12,9 +12,9 @@ import EventCard, { dateBadge, PinIcon, ClockIcon } from '../components/EventCar
 function Stepper({ value, max, onChange }) {
   return (
     <div className="stepper">
-      <button onClick={() => onChange(Math.max(0, value - 1))} disabled={value <= 0}>−</button>
-      <span>{value}</span>
-      <button onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>+</button>
+      <button type="button" aria-label="Decrease quantity" onClick={() => onChange(Math.max(0, value - 1))} disabled={value <= 0}>−</button>
+      <span aria-live="polite" aria-label={`Quantity ${value}`}>{value}</span>
+      <button type="button" aria-label="Increase quantity" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>+</button>
     </div>
   );
 }
@@ -25,8 +25,8 @@ function Faq({ items }) {
     <div className="faq">
       {items.map((f, i) => (
         <div key={i} className={'faq-item' + (open === i ? ' open' : '')}>
-          <button className="faq-q" onClick={() => setOpen(open === i ? -1 : i)}>
-            {f.q}<span className="faq-x">{open === i ? '−' : '+'}</span>
+          <button type="button" className="faq-q" aria-expanded={open === i} onClick={() => setOpen(open === i ? -1 : i)}>
+            {f.q}<span className="faq-x" aria-hidden="true">{open === i ? '−' : '+'}</span>
           </button>
           {open === i && <p className="faq-a">{f.a}</p>}
         </div>
