@@ -67,7 +67,7 @@ export default function Home() {
           </div>
           <div className="hero-cats">
             {CATS.slice(1).map(c => (
-              <button key={c} onClick={() => { setCat(c); setQ(''); document.getElementById('events').scrollIntoView({ behavior: 'smooth' }); }}>{c}</button>
+              <button key={c} type="button" aria-pressed={cat === c} onClick={() => { setCat(c); setQ(''); document.getElementById('events').scrollIntoView({ behavior: 'smooth' }); }}>{c}</button>
             ))}
           </div>
         </div>
@@ -116,7 +116,7 @@ export default function Home() {
         </div>
         <div className="pills">
           {CATS.map(c => (
-            <button key={c} className={cat === c ? 'active' : ''} onClick={() => setCat(c)}>{c}</button>
+            <button key={c} type="button" className={cat === c ? 'active' : ''} aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>
           ))}
         </div>
         {loading ? <p className="muted">Loading events…</p>
