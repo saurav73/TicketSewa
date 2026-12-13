@@ -111,9 +111,9 @@ export default function Organizer() {
     <>
       <h1>Organizer dashboard</h1>
       <div className="tabs">
-        <button className={tab === 'events' ? 'active' : ''} onClick={() => setTab('events')}>My events</button>
-        <button className={tab === 'create' ? 'active' : ''} onClick={() => setTab('create')}>Create event</button>
-        <button className={tab === 'checkin' ? 'active' : ''} onClick={() => setTab('checkin')}>Check-in</button>
+        <button type="button" className={tab === 'events' ? 'active' : ''} aria-pressed={tab === 'events'} onClick={() => setTab('events')}>My events</button>
+        <button type="button" className={tab === 'create' ? 'active' : ''} aria-pressed={tab === 'create'} onClick={() => setTab('create')}>Create event</button>
+        <button type="button" className={tab === 'checkin' ? 'active' : ''} aria-pressed={tab === 'checkin'} onClick={() => setTab('checkin')}>Check-in</button>
       </div>
 
       {tab === 'create' && <CreateEvent onCreated={() => { load(); setTab('events'); }} />}
