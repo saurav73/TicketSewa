@@ -2,6 +2,14 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-13
+
+- Frontend a11y: the home category filter pills and hero category shortcuts expose `aria-pressed` for the selected category (previously only the visual `.active` class showed it) (commit 63db815)
+- Frontend a11y: the organizer dashboard tabs (My events / Create event / Check-in) expose `aria-pressed` for the active tab (commit ff5037b)
+- Frontend a11y: dynamically shown messages are announced to screen readers — form/API errors carry `role="alert"`, while checkout progress, payment success and the gate check-in verdict carry `role="status"` (14 spots across Checkout, EventDetail, Login, Register, Organizer and the payment return pages; the static demo-accounts note on Login is unchanged) (commit 6568a83)
+- Frontend forms: the create-event tier name/price/quantity inputs and the gate check-in code box are now `required`, mirroring the backend's `@NotBlank` / `@Min(0)` / `@Min(1)` tier validation instead of only failing after submit (commit 96cb352)
+- Verified: `npm ci && npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed; no lint script exists); no backend or API changes today
+
 ## 2026-12-12
 
 - Frontend a11y: placeholder-only inputs now have accessible names — the home event search (`type="search"` + `aria-label`), the organizer gate check-in code box, and the per-tier name/price/quantity inputs in the create-event form (labelled by tier number); the icon-only remove-tier button is labelled too (commit c486c6a)
