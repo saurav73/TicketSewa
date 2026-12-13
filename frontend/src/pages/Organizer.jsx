@@ -30,9 +30,9 @@ function CheckinBox() {
           style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', fontSize: 16, textTransform: 'uppercase', width: 220 }} />
         <button className="btn" type="submit">Check in</button>
       </form>
-      {error && <div className="alert error">{error}</div>}
+      {error && <div className="alert error" role="alert">{error}</div>}
       {result && (
-        <div className={`checkin-result ${result.status}`}>
+        <div className={`checkin-result ${result.status}`} role="status">
           <h3>{result.status === 'ADMITTED' ? 'Admitted' : 'Already used'} — {result.code}</h3>
           <p style={{ margin: 0 }}>{result.holderName} · {result.tierName} · {result.eventTitle}</p>
           <p className="muted" style={{ margin: '6px 0 0' }}>{result.message}</p>
@@ -64,7 +64,7 @@ function CreateEvent({ onCreated }) {
 
   return (
     <form className="form" onSubmit={submit} style={{ maxWidth: 640 }}>
-      {error && <div className="alert error">{error}</div>}
+      {error && <div className="alert error" role="alert">{error}</div>}
       <label>Title<input value={f.title} onChange={e => set('title', e.target.value)} required /></label>
       <label>Description<textarea value={f.description} onChange={e => set('description', e.target.value)} /></label>
       <div className="row">

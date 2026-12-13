@@ -181,7 +181,7 @@ export default function EventDetail() {
           <div className="ticket-box">
             <h3><span className="live-dot" />Get tickets</h3>
             <p className="muted sm">Live availability · prices in NPR</p>
-            {error && <div className="alert error">{error}</div>}
+            {error && <div className="alert error" role="alert">{error}</div>}
             {tiers.map(t => (
               <div className="tier2" key={t.id}>
                 <div className="tier2-top">

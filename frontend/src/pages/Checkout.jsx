@@ -74,7 +74,7 @@ export default function Checkout() {
     }
   };
 
-  if (error && !order) return <div className="alert error">{error}</div>;
+  if (error && !order) return <div className="alert error" role="alert">{error}</div>;
   if (!order) return <p className="muted">Loading order…</p>;
 
   return (
@@ -86,8 +86,8 @@ export default function Checkout() {
         <div className="summary-row"><span className="k">Service fee</span><span>Rs. 0</span></div>
         <div className="summary-row total"><span>Total</span><span>{fmtNpr(order.amountNpr)}</span></div>
         <p><span className={`badge ${order.status}`}>{order.status}</span></p>
-        {error && <div className="alert error">{error}</div>}
-        {step && <div className="alert info">{step}</div>}
+        {error && <div className="alert error" role="alert">{error}</div>}
+        {step && <div className="alert info" role="status">{step}</div>}
         {order.status === 'PENDING' ? (
           <div className="pay-btns">
             <button className="btn esewa-btn" disabled={paying} onClick={payWithEsewa}>
@@ -100,9 +100,9 @@ export default function Checkout() {
             )}
           </div>
         ) : order.status === 'PAID' ? (
-          <div className="alert ok">Paid! Your tickets are ready.</div>
+          <div className="alert ok" role="status">Paid! Your tickets are ready.</div>
         ) : (
-          <div className="alert error">This order is {order.status.toLowerCase()}. Seats were released.</div>
+          <div className="alert error" role="alert">This order is {order.status.toLowerCase()}. Seats were released.</div>
         )}
         {DEMO_MODE && order.status === 'PENDING' && (
           <p className="demo-note">Live demo: this simulates the full eSewa round-trip

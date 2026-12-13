@@ -24,7 +24,7 @@ export default function Login() {
     <>
       <h1>Login</h1>
       <form className="form" onSubmit={submit}>
-        {error && <div className="alert error">{error}</div>}
+        {error && <div className="alert error" role="alert">{error}</div>}
         <label>Email<input value={email} onChange={e => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
         <label>Password<input value={password} onChange={e => setPassword(e.target.value)} type="password" autoComplete="current-password" required /></label>
         <button className="btn" type="submit">Login</button>

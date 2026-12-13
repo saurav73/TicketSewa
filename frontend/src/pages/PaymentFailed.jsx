@@ -20,7 +20,7 @@ export default function PaymentFailed() {
   return (
     <>
       <h1>Payment didn't go through</h1>
-      {done && <div className="alert error">The payment was cancelled or failed. Your held seats were released — no money was taken.</div>}
+      {done && <div className="alert error" role="alert">The payment was cancelled or failed. Your held seats were released — no money was taken.</div>}
       <p><Link to="/" style={{ textDecoration: 'underline' }}>Back to events</Link></p>
     </>
   );

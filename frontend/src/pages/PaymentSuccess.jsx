@@ -26,9 +26,9 @@ export default function PaymentSuccess() {
       <h1>Payment</h1>
       {state === 'verifying' && <p className="muted">Verifying payment with eSewa…</p>}
       {state === 'ok' && (
-        <div className="alert ok">Payment verified and tickets issued! <Link to="/tickets" style={{ textDecoration: 'underline', fontWeight: 700 }}>View my tickets</Link></div>
+        <div className="alert ok" role="status">Payment verified and tickets issued! <Link to="/tickets" style={{ textDecoration: 'underline', fontWeight: 700 }}>View my tickets</Link></div>
       )}
-      {state === 'error' && <div className="alert error">Verification failed: {error}</div>}
+      {state === 'error' && <div className="alert error" role="alert">Verification failed: {error}</div>}
     </>
   );
 }
