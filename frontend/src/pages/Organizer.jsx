@@ -98,8 +98,9 @@ export default function Organizer() {
   const nav = useNavigate();
   const [tab, setTab] = useState('events');
   const [events, setEvents] = useState([]);
+  const [error, setError] = useState('');
 
-  const load = () => api('/api/organizer/events').then(setEvents).catch(() => {});
+  const load = () => api('/api/organizer/events').then(e => { setEvents(e); setError(''); }).catch(err => setError(err.message));
   useEffect(() => {
     if (!loading && !isOrganizer) nav('/');
     if (isOrganizer) load();
@@ -118,8 +119,9 @@ export default function Organizer() {
 
       {tab === 'create' && <CreateEvent onCreated={() => { load(); setTab('events'); }} />}
 
+      {tab === 'events' && error && <div className="alert error" role="alert">Could not load your events: {error}</div>}
       {tab === 'events' && (
-        events.length === 0 ? <p className="muted">No events yet — create your first one.</p> :
+        events.length === 0 ? (error ? null : <p className="muted">No events yet — create your first one.</p>) :
         <div className="grid">
           {events.map(e => {
             const sold = e.tiers.reduce((s, t) => s + t.quantitySold, 0);
@@ -136,10 +138,12 @@ export default function Organizer() {
                 </table>
                 <p className="mt"><b>{sold}</b> tickets · <b>{fmtNpr(revenue)}</b> revenue · <span className={`badge ${e.status}`}>{e.status}</span></p>
                 {e.status === 'PUBLISHED' &&
-                  <button className="btn danger" onClick={async () => {
+                  <button type="button" className="btn danger" onClick={async () => {
                     if (confirm('Cancel this event?')) {
-                      await api(`/api/organizer/events/${e.id}/cancel`, { method: 'POST' });
-                      load();
+                      try {
+                        await api(`/api/organizer/events/${e.id}/cancel`, { method: 'POST' });
+                        load();
+                      } catch (err) { setError(err.message); }
                     }
                   }}>Cancel event</button>}
               </div>
