@@ -73,7 +73,7 @@ function CreateEvent({ onCreated }) {
       </div>
       <div className="row">
         <label style={{ flex: 1 }}>Starts at<input type="datetime-local" value={f.startsAt} onChange={e => set('startsAt', e.target.value)} required /></label>
-        <label style={{ flex: 1 }}>Ends at<input type="datetime-local" value={f.endsAt} onChange={e => set('endsAt', e.target.value)} /></label>
+        <label style={{ flex: 1 }}>Ends at<input type="datetime-local" value={f.endsAt} min={f.startsAt || undefined} onChange={e => set('endsAt', e.target.value)} /></label>
       </div>
       <h4>Ticket tiers</h4>
       {tiers.map((t, i) => (

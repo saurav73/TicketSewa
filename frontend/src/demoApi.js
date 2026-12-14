@@ -300,6 +300,7 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     const u = me();
     if (!isOrg(u)) err(403, 'Organizer only');
     if (new Date(body.startsAt) < new Date()) err(400, 'Event must start in the future');
+    if (body.endsAt && new Date(body.endsAt) <= new Date(body.startsAt)) err(400, 'Event must end after it starts');
     const e = { id: ++db.seq, organizerEmail: u.email, title: body.title.trim(),
       description: body.description || '', venue: body.venue.trim(), city: body.city.trim(),
       startsAt: new Date(body.startsAt).toISOString(),

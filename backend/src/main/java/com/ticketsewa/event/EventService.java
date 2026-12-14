@@ -86,7 +86,8 @@ public class EventService {
 
   /**
    * Creates an event (immediately published) with its ticket tiers.
-   * Organizers and admins only; rejects events scheduled in the past.
+   * Organizers and admins only; rejects events scheduled in the past
+   * or ending at or before their start time.
    */
   @Transactional
   @PreAuthorize("hasAnyRole('ORGANIZER','ADMIN')")
@@ -94,6 +95,8 @@ public class EventService {
     User org = userDetails.loadDomainUser(email);
     if (req.startsAt().isBefore(LocalDateTime.now()))
       throw ApiException.badRequest("Event must start in the future");
+    if (req.endsAt() != null && !req.endsAt().isAfter(req.startsAt()))
+      throw ApiException.badRequest("Event must end after it starts");
     Event e = events.save(Event.builder()
         .organizer(org).title(req.title().trim()).description(req.description())
         .venue(req.venue().trim()).city(req.city().trim())
