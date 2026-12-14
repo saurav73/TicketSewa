@@ -37,6 +37,15 @@ function Nav() {
   );
 }
 
+function NotFound() {
+  return (
+    <>
+      <h1>Page not found</h1>
+      <p className="muted">That page doesn't exist. <Link to="/" style={{ textDecoration: 'underline' }}>Browse events</Link>.</p>
+    </>
+  );
+}
+
 function Shell() {
   const loc = useLocation();
   const isHome = loc.pathname === '/';
@@ -54,6 +63,7 @@ function Shell() {
           <Route path="/payment/failed" element={<PaymentFailed />} />
           <Route path="/tickets" element={<MyTickets />} />
           <Route path="/organizer" element={<Organizer />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       {!isHome && <footer className="footer">TicketSewa — event ticketing for Nepal · eSewa payments · QR check-in</footer>}
