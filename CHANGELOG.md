@@ -2,6 +2,15 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-14
+
+- Validation: creating an event that ends at or before it starts is now rejected — backend guard in `EventService.create` (`400 Event must end after it starts`), the same check in the demo mirror, and a `min` on the form's ends-at input tied to the chosen start; `endsAt` was previously never validated anywhere (commit 317f311)
+- Frontend error handling: My Tickets no longer swallows load failures into a misleading "No tickets yet" — failures show a `role="alert"` message, and a failed QR fetch shows "QR unavailable — use the code below" instead of "Generating QR…" forever (commit 7d6d43c)
+- Frontend error handling: the organizer dashboard surfaces event-list load failures and cancel-event errors as alerts; both were previously swallowed (failed load looked like "No events yet", failed cancel was an unhandled rejection with no feedback) (commit 8ba8449)
+- Frontend: unknown URLs now render a catch-all 404 page with a link back to browsing instead of an empty page under the navbar; README route count updated 9 → 10 (commit 182a74e)
+- Frontend: `index.html` gains an inline SVG favicon (no icon existed, so browsers 404'd `/favicon.ico` on every visit) and a `theme-color` matching the dark `--bg` token (commit 9fbe492)
+- Verified: `npm ci && npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed); the one backend change is a two-line guard mirroring the existing past-start check but was not compiled here (no JDK on this machine)
+
 ## 2026-12-13
 
 - Frontend a11y: the home category filter pills and hero category shortcuts expose `aria-pressed` for the selected category (previously only the visual `.active` class showed it) (commit 63db815)
