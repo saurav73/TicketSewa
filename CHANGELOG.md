@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-15
+
+- Validation: ticket tiers are now actually validated on event creation — the backend `tiers` field was only `@Size(min = 1)` with no `@Valid`, so the nested `TierInput` `@NotBlank` / `@Min(0)` / `@Min(1)` rules never ran and a null tiers list NPE'd into a 500; it is now `@NotNull @Size(min = 1) @Valid`, and the demo mirror gained the same guards (non-empty tiers, named tier, price >= 0, quantity >= 1) instead of crashing on `body.tiers` or storing blank/negative tiers (commit 654507d)
+- Frontend error handling: Home surfaces event-list load failures as a `role="alert"` message instead of swallowing the fetch error into a misleading "No events found" empty state (the pattern fixed on MyTickets and Organizer on 2026-12-14, missed here); the empty state is suppressed while an error is shown (commit 4659f6e)
+- Frontend: EventDetail resets its state and scrolls to the top when the event id changes — following a related-event card reuses the component, so the previous event previously stayed on screen with its selected quantities until the new fetch landed, scrolled down at the related-events section (commit 9a51f95)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed); the backend change is annotation-only but was not compiled here (no JDK on this machine)
+
 ## 2026-12-14
 
 - Validation: creating an event that ends at or before it starts is now rejected — backend guard in `EventService.create` (`400 Event must end after it starts`), the same check in the demo mirror, and a `min` on the form's ends-at input tied to the chosen start; `endsAt` was previously never validated anywhere (commit 317f311)
