@@ -301,6 +301,12 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     if (!isOrg(u)) err(403, 'Organizer only');
     if (new Date(body.startsAt) < new Date()) err(400, 'Event must start in the future');
     if (body.endsAt && new Date(body.endsAt) <= new Date(body.startsAt)) err(400, 'Event must end after it starts');
+    if (!Array.isArray(body.tiers) || body.tiers.length === 0) err(400, 'At least one ticket tier is required');
+    for (const t of body.tiers) {
+      if (!t.name || !t.name.trim()) err(400, 'Tier name is required');
+      if (!(Number(t.priceNpr) >= 0)) err(400, 'Tier price must be 0 or more');
+      if (!(Number(t.quantity) >= 1)) err(400, 'Tier quantity must be at least 1');
+    }
     const e = { id: ++db.seq, organizerEmail: u.email, title: body.title.trim(),
       description: body.description || '', venue: body.venue.trim(), city: body.city.trim(),
       startsAt: new Date(body.startsAt).toISOString(),

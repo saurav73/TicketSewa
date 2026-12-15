@@ -3,6 +3,7 @@ package com.ticketsewa.event;
 import com.ticketsewa.common.ApiException;
 import com.ticketsewa.security.CustomUserDetailsService;
 import com.ticketsewa.user.User;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -44,12 +45,12 @@ public class EventService {
 
   /** Input for one ticket tier when creating an event. */
   public record TierInput(@NotBlank String name, @Min(0) int priceNpr, @Min(1) int quantity) {}
-  /** Request body for creating an event; at least one tier is required. */
+  /** Request body for creating an event; at least one valid tier is required (nested tier fields are validated too). */
   public record CreateEventRequest(
       @NotBlank String title, String description,
       @NotBlank String venue, @NotBlank String city,
       @NotNull LocalDateTime startsAt, LocalDateTime endsAt,
-      String bannerUrl, @Size(min = 1) List<TierInput> tiers) {}
+      String bannerUrl, @NotNull @Size(min = 1) @Valid List<TierInput> tiers) {}
 
   /** Public view of a ticket tier, including remaining seats. */
   public record TierDto(Long id, String name, int priceNpr, int quantityTotal, int quantitySold, int remaining) {
