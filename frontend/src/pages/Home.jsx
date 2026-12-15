@@ -26,11 +26,12 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [cat, setCat] = useState('All');
   const [q, setQ] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     api('/api/events?size=24', { auth: false })
       .then(p => setEvents(p.content || []))
-      .catch(() => {})
+      .catch(e => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
 
@@ -119,7 +120,9 @@ export default function Home() {
             <button key={c} type="button" className={cat === c ? 'active' : ''} aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>
           ))}
         </div>
+        {error && <div className="alert error" role="alert">Could not load events: {error}</div>}
         {loading ? <p className="muted">Loading events…</p>
+          : error ? null
           : filtered.length === 0 ? (
             <div className="empty">
               <h3>No events found</h3>
