@@ -47,6 +47,15 @@ export default function EventDetail() {
   const [buying, setBuying] = useState(false);
 
   useEffect(() => {
+    // Navigating from a related-event card reuses this component: clear the
+    // previous event/quantities and start at the top instead of showing the
+    // old event (with its selected quantities) until the fetch lands.
+    setEvent(null);
+    setTiers([]);
+    setQty({});
+    setRelated([]);
+    setError('');
+    window.scrollTo(0, 0);
     api(`/api/events/${id}`, { auth: false }).then(e => {
       setEvent(e);
       setTiers(e.tiers);
