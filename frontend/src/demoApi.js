@@ -254,7 +254,11 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
 
   // ---- auth ----
   if (path === '/api/auth/register' && method === 'POST') {
-    const { name, email, password, role } = body;
+    const { name, email, password, role } = body || {};
+    // Mirror the backend @NotBlank/@Size(min=6) rules instead of crashing
+    // on a missing field or storing a blank/short password.
+    if (!name?.trim() || !email?.trim() || !password?.trim()) err(400, 'Name, email and password are required');
+    if (password.length < 6) err(400, 'password must be at least 6 characters');
     const em = email.trim().toLowerCase();
     if (db.users.some(u => u.email === em)) err(409, 'Email already registered');
     if ((role || 'ATTENDEE') === 'ADMIN') err(403, 'Cannot self-register as admin');

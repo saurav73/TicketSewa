@@ -38,7 +38,7 @@ public class AuthService {
   public record RegisterRequest(
       @NotBlank String name,
       @Email @NotBlank String email,
-      @Size(min = 6, message = "password must be at least 6 characters") String password,
+      @NotBlank @Size(min = 6, message = "password must be at least 6 characters") String password,
       Role role) {}
 
   /** Sign-in payload (email lookup is case-insensitive). */
