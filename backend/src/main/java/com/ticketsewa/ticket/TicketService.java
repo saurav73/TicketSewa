@@ -95,6 +95,7 @@ public class TicketService {
    */
   @Transactional
   public CheckinResult checkIn(String email, String code) {
+    if (code == null || code.isBlank()) throw ApiException.badRequest("Ticket code is required");
     User me = userDetails.loadDomainUser(email);
     Ticket t = tickets.findByCode(code.trim().toUpperCase())
         .orElseThrow(() -> ApiException.notFound("Unknown ticket code"));

@@ -422,7 +422,8 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   }
   if (path === '/api/checkin' && method === 'POST') {
     const u = me();
-    const t = db.tickets.find(x => x.code === String(body.code).trim().toUpperCase());
+    if (!body?.code?.trim()) err(400, 'Ticket code is required');
+    const t = db.tickets.find(x => x.code === body.code.trim().toUpperCase());
     if (!t) err(404, 'Unknown ticket code');
     const e = db.events.find(x => x.id === t.eventId);
     if (u.role !== 'ADMIN' && e.organizerEmail !== u.email) err(403, 'Only the event organizer can check in tickets');
