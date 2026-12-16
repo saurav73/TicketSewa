@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-16
+
+- Validation: the register password is now `@NotBlank @Size(min = 6)` — `@Size` alone let a null password through to `encoder.encode(...)` (a 500) and accepted six spaces as a password; the demo mirror gained the same required-field and min-length guards instead of crashing on a missing name/email or storing a blank/short password (commit 9930441)
+- Validation: a missing/blank gate check-in code now returns `400 Ticket code is required` — the untyped `Map` body meant a request without `code` NPE'd on `code.trim()` into a 500, and the demo mirror turned it into the literal code `UNDEFINED` with a misleading 404 (commit 9c7ca19)
+- Frontend error handling: the payment-failed page no longer claims "Your held seats were released" when the release call failed (the error was swallowed) or when the redirect carried no order id at all; it now says the release could not be confirmed and any held seats free up when the 30-minute hold expires (commit 316a067)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed); the backend changes are a one-annotation addition and a one-line guard but were not compiled here (no JDK on this machine)
+
 ## 2026-12-15
 
 - Validation: ticket tiers are now actually validated on event creation — the backend `tiers` field was only `@Size(min = 1)` with no `@Valid`, so the nested `TierInput` `@NotBlank` / `@Min(0)` / `@Min(1)` rules never ran and a null tiers list NPE'd into a 500; it is now `@NotNull @Size(min = 1) @Valid`, and the demo mirror gained the same guards (non-empty tiers, named tier, price >= 0, quantity >= 1) instead of crashing on `body.tiers` or storing blank/negative tiers (commit 654507d)
