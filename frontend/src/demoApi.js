@@ -386,6 +386,7 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   };
   if (path === '/api/payments/demo/pay' && method === 'POST') {
     const u = me();
+    if (!String(body?.orderId ?? '').trim()) err(400, 'Order id is required');
     const o = db.orders.find(x => x.id === body.orderId && x.userEmail === u.email);
     if (!o) err(404, 'Order not found');
     if (o.status === 'PAID') return orderDto(db, o);
@@ -404,6 +405,7 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   }
   if (path === '/api/payments/failed' && method === 'POST') {
     const u = me();
+    if (!String(body?.oid ?? '').trim()) err(400, 'Order id is required');
     const o = db.orders.find(x => x.id === body.oid && x.userEmail === u.email);
     if (o && o.status === 'PENDING') {
       o.status = 'FAILED';

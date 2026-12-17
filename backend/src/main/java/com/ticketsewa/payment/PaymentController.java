@@ -46,7 +46,7 @@ public class PaymentController {
   @PostMapping("/failed")
   public ResponseEntity<Void> failed(@AuthenticationPrincipal UserDetails me,
                                      @RequestBody Map<String, String> body) {
-    orders.markFailedByBuyer(me.getUsername(), body.get("oid"));
+    orders.markFailedByBuyer(me.getUsername(), body == null ? null : body.get("oid"));
     return ResponseEntity.ok().build();
   }
 
@@ -58,7 +58,7 @@ public class PaymentController {
   @PostMapping("/demo/pay")
   public ResponseEntity<OrderService.OrderDto> demoPay(@AuthenticationPrincipal UserDetails me,
                                                       @RequestBody Map<String, String> body) {
-    return ResponseEntity.ok(orders.demoPay(me.getUsername(), body.get("orderId"), props));
+    return ResponseEntity.ok(orders.demoPay(me.getUsername(), body == null ? null : body.get("orderId"), props));
   }
 
   /** Public probe: whether demo-mode one-click payment is on. */

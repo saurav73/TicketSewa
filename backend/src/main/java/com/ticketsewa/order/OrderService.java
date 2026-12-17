@@ -183,6 +183,7 @@ public class OrderService {
   /** Buyer returned from eSewa's failure URL: release the held seats. */
   @Transactional
   public void markFailedByBuyer(String email, String orderId) {
+    if (orderId == null || orderId.isBlank()) throw ApiException.badRequest("Order id is required");
     PurchaseOrder o = orders.findByIdForUpdate(orderId)
         .orElseThrow(() -> ApiException.notFound("Order not found"));
     assertOwner(email, o);
@@ -200,6 +201,7 @@ public class OrderService {
    * leaving the app or needing merchant credentials. */
   @Transactional
   public OrderDto demoPay(String email, String orderId, EsewaProperties props) {
+    if (orderId == null || orderId.isBlank()) throw ApiException.badRequest("Order id is required");
     if (!props.isDemoMode()) throw ApiException.forbidden("Demo payments are disabled");
     PurchaseOrder o = orders.findByIdForUpdate(orderId)
         .orElseThrow(() -> ApiException.notFound("Order not found"));
