@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -162,7 +163,17 @@ public class OrderService {
     }
     if (o.getStatus() != OrderStatus.PENDING)
       throw ApiException.badRequest("Order is no longer payable");
-    if (o.getAmountNpr() != Integer.parseInt(req.amt()))
+    // eSewa echoes amt as a decimal (e.g. "1500.0") and a tampered redirect
+    // can carry anything; Integer.parseInt threw NumberFormatException (500)
+    // on both. Compare as BigDecimal so "1500.0" matches 1500, and treat an
+    // unparseable amount as the mismatch it is.
+    BigDecimal paidAmt;
+    try {
+      paidAmt = new BigDecimal(req.amt().trim());
+    } catch (NumberFormatException e) {
+      throw ApiException.badRequest("Amount mismatch");
+    }
+    if (paidAmt.compareTo(BigDecimal.valueOf(o.getAmountNpr())) != 0)
       throw ApiException.badRequest("Amount mismatch");
 
     if (!esewa.verify(req.amt(), req.oid(), req.refId())) {
