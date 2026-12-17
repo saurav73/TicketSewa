@@ -59,7 +59,10 @@ export default function EventDetail() {
     api(`/api/events/${id}`, { auth: false }).then(e => {
       setEvent(e);
       setTiers(e.tiers);
-    }).catch(() => setError('Event not found'));
+    // Surface the real failure: a 404 already carries 'Event not found'
+    // from the backend/demo mirror, while offline/500 errors previously
+    // also claimed the event did not exist.
+    }).catch(e => setError(e.message));
 
     api('/api/events?size=24', { auth: false })
       .then(p => setRelated((p.content || []).filter(e => String(e.id) !== String(id)).slice(0, 3)))
@@ -88,7 +91,9 @@ export default function EventDetail() {
     }
   };
 
-  if (!event) return <p className="muted">{error || 'Loading…'}</p>;
+  if (!event) return error
+    ? <div className="alert error" role="alert">{error}</div>
+    : <p className="muted">Loading…</p>;
 
   const b = dateBadge(event.startsAt);
   const paragraphs = (event.description || '').split('\n\n');
