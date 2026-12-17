@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-17
+
+- Validation: a missing/blank order id on `POST /api/payments/failed` and `POST /api/payments/demo/pay` now returns `400 Order id is required` — both take an untyped `Map` body, so a request without `oid`/`orderId` passed null into `findByIdForUpdate` (unhandled `IllegalArgumentException`, a 500) and a JSON `null` body NPE'd in the controller; the demo mirror silently no-oped on failed and 404'd on demo-pay, and now returns the same 400 (commit 1eb5ad5)
+- Payment verification: the eSewa `amt` is now compared as a `BigDecimal` instead of `Integer.parseInt` — eSewa echoes the amount as a decimal (e.g. `"1500.0"`) and a tampered redirect can carry non-numeric text, both of which threw `NumberFormatException` into a 500 before verification ran; `"1500.0"` now matches a 1500 NPR order and an unparseable amount returns `400 Amount mismatch` (the demo mirror already used `Number()`) (commit 5650693)
+- Frontend error handling: EventDetail shows the real load error as a `role="alert"` instead of rewriting every fetch failure (offline, 500, timeout) to a muted "Event not found" — a genuine 404 already carries that message from the backend and demo mirror (commit 7ff31d0)
+- Verified: `npm run build` passes in `frontend/` (123 modules transformed); the backend changes are small guards plus a `BigDecimal` comparison, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-16
 
 - Validation: the register password is now `@NotBlank @Size(min = 6)` — `@Size` alone let a null password through to `encoder.encode(...)` (a 500) and accepted six spaces as a password; the demo mirror gained the same required-field and min-length guards instead of crashing on a missing name/email or storing a blank/short password (commit 9930441)
