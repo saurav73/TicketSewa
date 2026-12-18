@@ -11,14 +11,18 @@ function CheckinBox() {
   const [code, setCode] = useState('');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const scan = async (e) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
     setError(''); setResult(null);
     try {
       const r = await api('/api/checkin', { method: 'POST', body: { code } });
       setResult(r);
     } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
   };
 
   return (
@@ -28,7 +32,7 @@ function CheckinBox() {
       <form onSubmit={scan} className="row">
         <input value={code} onChange={e => setCode(e.target.value)} placeholder="TS-XXXXXXXX" aria-label="Ticket code" autoComplete="off" required
           style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', fontSize: 16, textTransform: 'uppercase', width: 220 }} />
-        <button className="btn" type="submit">Check in</button>
+        <button className="btn" type="submit" disabled={busy}>{busy ? 'Checking…' : 'Check in'}</button>
       </form>
       {error && <div className="alert error" role="alert">{error}</div>}
       {result && (
@@ -46,12 +50,15 @@ function CreateEvent({ onCreated }) {
   const [f, setF] = useState({ title: '', description: '', venue: '', city: '', startsAt: '', endsAt: '' });
   const [tiers, setTiers] = useState([{ name: 'General', priceNpr: 1000, quantity: 200 }]);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const set = (k, v) => setF({ ...f, [k]: v });
   const setTier = (i, k, v) => setTiers(tiers.map((t, j) => j === i ? { ...t, [k]: v } : t));
 
   const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
     setError('');
     try {
       await api('/api/organizer/events', {
@@ -60,6 +67,7 @@ function CreateEvent({ onCreated }) {
       });
       onCreated();
     } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
   };
 
   return (
@@ -88,7 +96,7 @@ function CreateEvent({ onCreated }) {
         </div>
       ))}
       <div><button type="button" className="btn ghost" onClick={() => setTiers([...tiers, { name: '', priceNpr: 500, quantity: 100 }])}>+ Add tier</button></div>
-      <button className="btn" type="submit">Publish event</button>
+      <button className="btn" type="submit" disabled={busy}>{busy ? 'Publishing…' : 'Publish event'}</button>
     </form>
   );
 }
