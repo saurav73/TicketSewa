@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-18
+
+- Error handling: malformed requests now return the documented `{"error", "status"}` shape — unreadable JSON (including an unknown enum value or badly formatted date) and non-numeric path ids (e.g. `GET /api/events/abc`) bypassed `GlobalExceptionHandler` and returned Spring's default error body, so the frontend showed a bare "Bad Request"; both now return `400` (`Malformed request body` / `Invalid value for '<name>'`) without leaking parser internals (commit da3735e)
+- Frontend auth: a transient session-restore failure no longer logs the user out permanently — any `/api/auth/me` failure on boot (offline, backend 500) deleted the stored `ts_token`; `api()` now attaches `error.status` (as the demo mirror already did) and only a 401/403 clears the token (commit f77a2ee)
+- Frontend: organizer publish and gate check-in are guarded against double-submit — neither form disabled its button or ignored re-entry while in flight, so a double-click on Publish created duplicate events and a double check-in could overwrite an ADMITTED verdict with a misleading "Already used"; both now track busy state and disable the button (commit b7ee9b4)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed); the backend change is two new exception handlers in `GlobalExceptionHandler`, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-17
 
 - Validation: a missing/blank order id on `POST /api/payments/failed` and `POST /api/payments/demo/pay` now returns `400 Order id is required` — both take an untyped `Map` body, so a request without `oid`/`orderId` passed null into `findByIdForUpdate` (unhandled `IllegalArgumentException`, a 500) and a JSON `null` body NPE'd in the controller; the demo mirror silently no-oped on failed and 404'd on demo-pay, and now returns the same 400 (commit 1eb5ad5)
