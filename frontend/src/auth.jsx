@@ -23,7 +23,10 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const token = localStorage.getItem('ts_token');
     if (!token) { setLoading(false); return; }
-    api('/api/auth/me').then(setUser).catch(() => localStorage.removeItem('ts_token'))
+    // Only an auth rejection invalidates the stored token: a transient
+    // failure (offline, backend 500) must not permanently log the user out.
+    api('/api/auth/me').then(setUser)
+      .catch(e => { if (e.status === 401 || e.status === 403) localStorage.removeItem('ts_token'); })
       .finally(() => setLoading(false));
   }, []);
 

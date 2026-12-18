@@ -21,7 +21,8 @@ export const apiBase = BASE;
  * @param {string} path - API path, e.g. '/api/events'.
  * @param {object} [opts] - { method, body, auth } (defaults: GET, no body, JWT attached).
  * @returns {Promise<any>} Parsed JSON (or text for non-JSON responses); null on 204.
- * @throws {Error} With the backend's error message, or `Request failed (<status>)`.
+ * @throws {Error} With the backend's error message, or `Request failed (<status>)`;
+ *   the HTTP status is attached as `error.status` (as the demo mirror already does).
  */
 export async function api(path, { method = 'GET', body, auth = true } = {}) {
   if (DEMO_MODE) {
@@ -39,7 +40,9 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `Request failed (${res.status})`);
+    const e = new Error(err.error || `Request failed (${res.status})`);
+    e.status = res.status;
+    throw e;
   }
   if (res.status === 204) return null;
   const ct = res.headers.get('content-type') || '';
