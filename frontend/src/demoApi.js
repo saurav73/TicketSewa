@@ -339,6 +339,9 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     const { eventId, tierId, quantity, idempotencyKey } = body;
     if (idempotencyKey) {
       const dupe = db.orders.find(o => o.idempotencyKey === idempotencyKey);
+      // Keys are client-chosen: another buyer replaying someone else's key
+      // must not receive that order (backend returns the same 409).
+      if (dupe && dupe.userEmail !== u.email) err(409, 'Order already exists');
       if (dupe) return orderDto(db, dupe);
     }
     const e = db.events.find(x => x.id === Number(eventId));

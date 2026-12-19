@@ -100,7 +100,14 @@ public class OrderService {
   public OrderDto createOrder(String email, CreateOrderRequest req) {
     if (req.idempotencyKey() != null && !req.idempotencyKey().isBlank()) {
       var existing = orders.findByIdempotencyKey(req.idempotencyKey());
-      if (existing.isPresent()) return OrderDto.of(existing.get());
+      if (existing.isPresent()) {
+        // Idempotency keys are client-chosen, so another buyer can replay
+        // someone else's key: only the owner gets the original order back,
+        // anyone else gets a conflict that reveals nothing about it.
+        if (!existing.get().getUser().getEmail().equalsIgnoreCase(email))
+          throw ApiException.conflict("Order already exists");
+        return OrderDto.of(existing.get());
+      }
     }
     User user = userDetails.loadDomainUser(email);
     Event event = events.findById(req.eventId()).orElseThrow(() -> ApiException.notFound("Event not found"));
@@ -131,6 +138,7 @@ public class OrderService {
       var freshTx = new TransactionTemplate(txManager);
       freshTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
       return freshTx.execute(s -> orders.findByIdempotencyKey(req.idempotencyKey())
+          .filter(o -> o.getUser().getEmail().equalsIgnoreCase(email))
           .map(OrderDto::of)
           .orElseThrow(() -> ApiException.conflict("Order already exists")));
     }
