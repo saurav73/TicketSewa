@@ -12,14 +12,17 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('ATTENDEE');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const { register } = useAuth();
   const nav = useNavigate();
 
   const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
     setError('');
     try { await register(name, email, password, role); nav('/'); }
-    catch (err) { setError(err.message); }
+    catch (err) { setError(err.message); setBusy(false); }
   };
 
   return (
@@ -36,7 +39,7 @@ export default function Register() {
             <option value="ORGANIZER">Organize events</option>
           </select>
         </label>
-        <button className="btn" type="submit">Create account</button>
+        <button className="btn" type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
       </form>
       <p className="muted mt">Have an account? <Link to="/login" style={{ textDecoration: 'underline' }}>Login</Link></p>
     </>

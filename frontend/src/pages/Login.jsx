@@ -10,14 +10,17 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const { login } = useAuth();
   const nav = useNavigate();
 
   const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
+    setBusy(true);
     setError('');
     try { await login(email, password); nav('/'); }
-    catch (err) { setError(err.message); }
+    catch (err) { setError(err.message); setBusy(false); }
   };
 
   return (
@@ -27,7 +30,7 @@ export default function Login() {
         {error && <div className="alert error" role="alert">{error}</div>}
         <label>Email<input value={email} onChange={e => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
         <label>Password<input value={password} onChange={e => setPassword(e.target.value)} type="password" autoComplete="current-password" required /></label>
-        <button className="btn" type="submit">Login</button>
+        <button className="btn" type="submit" disabled={busy}>{busy ? 'Logging in…' : 'Login'}</button>
       </form>
       <p className="muted mt">No account? <Link to="/register" style={{ textDecoration: 'underline' }}>Sign up</Link></p>
       <div className="alert info mt" style={{ maxWidth: 460 }}>
