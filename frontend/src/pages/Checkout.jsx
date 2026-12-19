@@ -22,10 +22,21 @@ export default function Checkout() {
   const [step, setStep] = useState('');
 
   useEffect(() => {
-    api(`/api/orders/${orderId}`).then(setOrder).catch(e => setError(e.message));
+    // Reset on order change (same fix EventDetail got): without it the
+    // previous order — with its Pay button — stayed on screen until the
+    // new fetch landed, and a slow earlier response could overwrite it.
+    let live = true;
+    setOrder(null);
+    setError('');
+    setStep('');
+    setPaying(false);
+    api(`/api/orders/${orderId}`)
+      .then(o => { if (live) setOrder(o); })
+      .catch(e => { if (live) setError(e.message); });
     if (!DEMO_MODE) {
       api('/api/payments/demo/enabled', { auth: false }).then(r => setDemoMode(r.demoMode)).catch(() => {});
     }
+    return () => { live = false; };
   }, [orderId]);
 
   const payWithEsewa = async () => {
