@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-19
+
+- Security: idempotency-key replay on `POST /api/orders` is now scoped to the owning buyer — keys are client-chosen, so any authenticated buyer replaying another buyer's key received that buyer's full order (id, event, amount, status); the owner still gets the original order on retry, anyone else gets a `409 Order already exists` that reveals nothing, including on the lost-race recovery path. The demo mirror gains the same guard (commit 0d6761e)
+- Frontend: login and register are guarded against double-submit — neither form disabled its button or ignored re-entry while in flight (the gap fixed for organizer publish/check-in on 2026-12-18), so a double-click fired duplicate requests and the loser could surface a spurious "Email already registered"; both now track busy state and disable the button (commit 83f66c7)
+- Frontend: Checkout resets its state when the order id changes and ignores stale responses — the previous order with its live Pay button previously stayed on screen until the new fetch landed, and a slow earlier response could overwrite the newer order (commit a854894)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed); the backend change is an owner check in `OrderService.createOrder`, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-18
 
 - Error handling: malformed requests now return the documented `{"error", "status"}` shape — unreadable JSON (including an unknown enum value or badly formatted date) and non-numeric path ids (e.g. `GET /api/events/abc`) bypassed `GlobalExceptionHandler` and returned Spring's default error body, so the frontend showed a bare "Bad Request"; both now return `400` (`Malformed request body` / `Invalid value for '<name>'`) without leaking parser internals (commit da3735e)
