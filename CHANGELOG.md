@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-20
+
+- Validation: a JSON `null` body on `POST /api/checkin` now returns `400 Ticket code is required` — the untyped `Map` body was dereferenced in `TicketController`, so a null body NPE'd into a 500 before `TicketService`'s blank-code guard could run (the same null-body fix the payment failed/demo-pay endpoints got on 2026-12-17, missed here; the demo mirror already used optional chaining) (commit a85185c)
+- Frontend: EventDetail ignores stale responses when the event id changes — the 2026-12-15 reset cleared the previous event, but a slow earlier fetch could still land after the new one and overwrite it, and a stale error or related list could replace the current event's; responses and SSE seat updates are now dropped once the effect for that id is cleaned up, matching Checkout (commit 2451332)
+- Frontend: organizer cancel-event is guarded against double-submit — publish, check-in, login and register all got busy guards, but Cancel stayed enabled while its request was in flight, so a second click re-confirmed and fired a duplicate cancel POST; cancel buttons now disable and ignore re-entry until the request settles (commit 67e7e5f)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed); the backend change is a one-line null guard in `TicketController`, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-19
 
 - Security: idempotency-key replay on `POST /api/orders` is now scoped to the owning buyer — keys are client-chosen, so any authenticated buyer replaying another buyer's key received that buyer's full order (id, event, amount, status); the owner still gets the original order on retry, anyone else gets a `409 Order already exists` that reveals nothing, including on the lost-race recovery path. The demo mirror gains the same guard (commit 0d6761e)
