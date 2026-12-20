@@ -107,6 +107,7 @@ export default function Organizer() {
   const [tab, setTab] = useState('events');
   const [events, setEvents] = useState([]);
   const [error, setError] = useState('');
+  const [cancellingId, setCancellingId] = useState(null);
 
   const load = () => api('/api/organizer/events').then(e => { setEvents(e); setError(''); }).catch(err => setError(err.message));
   useEffect(() => {
@@ -146,14 +147,17 @@ export default function Organizer() {
                 </table>
                 <p className="mt"><b>{sold}</b> tickets · <b>{fmtNpr(revenue)}</b> revenue · <span className={`badge ${e.status}`}>{e.status}</span></p>
                 {e.status === 'PUBLISHED' &&
-                  <button type="button" className="btn danger" onClick={async () => {
+                  <button type="button" className="btn danger" disabled={cancellingId !== null} onClick={async () => {
+                    if (cancellingId !== null) return;
                     if (confirm('Cancel this event?')) {
+                      setCancellingId(e.id);
                       try {
                         await api(`/api/organizer/events/${e.id}/cancel`, { method: 'POST' });
                         load();
                       } catch (err) { setError(err.message); }
+                      finally { setCancellingId(null); }
                     }
-                  }}>Cancel event</button>}
+                  }}>{cancellingId === e.id ? 'Cancelling…' : 'Cancel event'}</button>}
               </div>
             );
           })}
