@@ -46,6 +46,9 @@ public class TicketController {
   @PostMapping("/checkin")
   public TicketService.CheckinResult checkIn(@AuthenticationPrincipal UserDetails me,
                                             @RequestBody Map<String, String> body) {
-    return tickets.checkIn(me.getUsername(), body.get("code"));
+    // A JSON null body reaches here as body == null; dereferencing it
+    // NPE'd into a 500 before TicketService's blank-code guard could
+    // return the documented 400 (same fix as the payment Map bodies).
+    return tickets.checkIn(me.getUsername(), body == null ? null : body.get("code"));
   }
 }
