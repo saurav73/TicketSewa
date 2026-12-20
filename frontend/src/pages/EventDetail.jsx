@@ -56,21 +56,27 @@ export default function EventDetail() {
     setRelated([]);
     setError('');
     window.scrollTo(0, 0);
+    // Ignore responses for a previous id: the reset above clears the old
+    // event, but a slow earlier fetch could still land after the new one
+    // and overwrite it (the stale-response half of the Checkout fix).
+    let live = true;
     api(`/api/events/${id}`, { auth: false }).then(e => {
+      if (!live) return;
       setEvent(e);
       setTiers(e.tiers);
     // Surface the real failure: a 404 already carries 'Event not found'
     // from the backend/demo mirror, while offline/500 errors previously
     // also claimed the event did not exist.
-    }).catch(e => setError(e.message));
+    }).catch(e => { if (live) setError(e.message); });
 
     api('/api/events?size=24', { auth: false })
-      .then(p => setRelated((p.content || []).filter(e => String(e.id) !== String(id)).slice(0, 3)))
+      .then(p => { if (live) setRelated((p.content || []).filter(e => String(e.id) !== String(id)).slice(0, 3)); })
       .catch(() => {});
 
-    return sseSubscribe(id, (msg) => {
-      if (Array.isArray(msg)) setTiers(msg);
+    const unsubscribe = sseSubscribe(id, (msg) => {
+      if (live && Array.isArray(msg)) setTiers(msg);
     });
+    return () => { live = false; unsubscribe(); };
   }, [id]);
 
   const buy = async (tier) => {
