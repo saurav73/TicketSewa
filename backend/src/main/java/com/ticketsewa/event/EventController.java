@@ -2,6 +2,7 @@ package com.ticketsewa.event;
 
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
@@ -32,10 +33,16 @@ public class EventController {
     this.service = service;
   }
 
-  /** Public event listing. */
+  /** Public event listing, soonest first. */
   @GetMapping("/events")
   public Page<EventService.EventDto> list(@PageableDefault(size = 12) Pageable pageable) {
-    return service.published(pageable);
+    // Rebuild the pageable instead of passing the client's through: an
+    // unknown ?sort= property reached the repository and 500'd with a
+    // PropertyReferenceException, and the documented order is soonest
+    // first regardless. Page/size are clamped to sane bounds too.
+    int page = Math.max(pageable.getPageNumber(), 0);
+    int size = Math.min(Math.max(pageable.getPageSize(), 1), 100);
+    return service.published(PageRequest.of(page, size));
   }
 
   /** Public event detail. */
