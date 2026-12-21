@@ -12,18 +12,26 @@ export default function PaymentFailed() {
   const [done, setDone] = useState(false);
   const [releaseFailed, setReleaseFailed] = useState(false);
 
+  const oid = params.get('pid') || params.get('oid');
   useEffect(() => {
-    const oid = params.get('pid') || params.get('oid');
+    // Depend on the redirect's order id and ignore stale responses (the
+    // EventDetail/Checkout pattern): with [] deps a changed query string
+    // kept the previous order's release verdict, and a slow earlier
+    // release could overwrite the newer one.
+    let live = true;
+    setDone(false);
+    setReleaseFailed(false);
     if (oid) {
       api('/api/payments/failed', { method: 'POST', body: { oid } })
-        .catch(() => setReleaseFailed(true))
-        .finally(() => setDone(true));
+        .catch(() => { if (live) setReleaseFailed(true); })
+        .finally(() => { if (live) setDone(true); });
     } else {
       // No order id in the redirect: nothing to release from here.
       setReleaseFailed(true);
       setDone(true);
     }
-  }, []);
+    return () => { live = false; };
+  }, [oid]);
 
   return (
     <>
