@@ -36,8 +36,8 @@ public class AuthService {
    * stored lowercased, and self-registering as admin is rejected.
    */
   public record RegisterRequest(
-      @NotBlank String name,
-      @Email @NotBlank String email,
+      @NotBlank @Size(max = 255) String name,
+      @Email @NotBlank @Size(max = 255) String email,
       @NotBlank @Size(min = 6, message = "password must be at least 6 characters") String password,
       Role role) {}
 

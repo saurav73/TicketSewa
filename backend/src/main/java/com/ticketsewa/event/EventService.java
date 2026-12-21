@@ -44,13 +44,13 @@ public class EventService {
   }
 
   /** Input for one ticket tier when creating an event. */
-  public record TierInput(@NotBlank String name, @Min(0) int priceNpr, @Min(1) int quantity) {}
+  public record TierInput(@NotBlank @Size(max = 255) String name, @Min(0) int priceNpr, @Min(1) int quantity) {}
   /** Request body for creating an event; at least one valid tier is required (nested tier fields are validated too). */
   public record CreateEventRequest(
-      @NotBlank String title, String description,
-      @NotBlank String venue, @NotBlank String city,
+      @NotBlank @Size(max = 255) String title, String description,
+      @NotBlank @Size(max = 255) String venue, @NotBlank @Size(max = 255) String city,
       @NotNull LocalDateTime startsAt, LocalDateTime endsAt,
-      String bannerUrl, @NotNull @Size(min = 1) @Valid List<TierInput> tiers) {}
+      @Size(max = 255) String bannerUrl, @NotNull @Size(min = 1) @Valid List<TierInput> tiers) {}
 
   /** Public view of a ticket tier, including remaining seats. */
   public record TierDto(Long id, String name, int priceNpr, int quantityTotal, int quantitySold, int remaining) {

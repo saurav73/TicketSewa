@@ -259,6 +259,7 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     // on a missing field or storing a blank/short password.
     if (!name?.trim() || !email?.trim() || !password?.trim()) err(400, 'Name, email and password are required');
     if (password.length < 6) err(400, 'password must be at least 6 characters');
+    if (name.trim().length > 255 || email.trim().length > 255) err(400, 'Name and email must be 255 characters or fewer');
     const em = email.trim().toLowerCase();
     if (db.users.some(u => u.email === em)) err(409, 'Email already registered');
     if ((role || 'ATTENDEE') === 'ADMIN') err(403, 'Cannot self-register as admin');
@@ -303,11 +304,14 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   if (path === '/api/organizer/events' && method === 'POST') {
     const u = me();
     if (!isOrg(u)) err(403, 'Organizer only');
+    if (!body?.title?.trim() || !body?.venue?.trim() || !body?.city?.trim()) err(400, 'Title, venue and city are required');
     if (new Date(body.startsAt) < new Date()) err(400, 'Event must start in the future');
     if (body.endsAt && new Date(body.endsAt) <= new Date(body.startsAt)) err(400, 'Event must end after it starts');
+    if ([body.title, body.venue, body.city, body.bannerUrl || ''].some(v => v.trim().length > 255)) err(400, 'Title, venue, city and banner URL must be 255 characters or fewer');
     if (!Array.isArray(body.tiers) || body.tiers.length === 0) err(400, 'At least one ticket tier is required');
     for (const t of body.tiers) {
       if (!t.name || !t.name.trim()) err(400, 'Tier name is required');
+      if (t.name.trim().length > 255) err(400, 'Tier name must be 255 characters or fewer');
       if (!(Number(t.priceNpr) >= 0)) err(400, 'Tier price must be 0 or more');
       if (!(Number(t.quantity) >= 1)) err(400, 'Tier quantity must be at least 1');
     }
