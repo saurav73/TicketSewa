@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-21
+
+- Validation: overlong stored strings now return `400` instead of a database 500 — register name/email and event title/venue/city/bannerUrl/tier name had no length cap but their columns are `varchar(255)`, so a 256+ character value passed validation and failed at insert; they are now `@Size(max = 255)`, and the demo mirror returns the same 400 (its create-event path also 400s on a missing title/venue/city instead of crashing on `.trim()`) (commit a776199)
+- Validation: an unknown `?sort=` on `GET /api/events` no longer 500s — the client pageable was passed straight to the repository, so `?sort=bogus` threw an unhandled `PropertyReferenceException` even though the listing is documented soonest-first; the controller now rebuilds an unsorted `PageRequest` with page/size clamped to 0+/1-100 (commit 3f97e91)
+- Frontend: the payment return pages react to redirect-param changes and ignore stale responses — both effects had `[]` deps, so a new `?oid=` reused the component and kept showing the previous payment's verdict without verifying or releasing the new order, and a slow earlier response could overwrite the newer one; they now reset, depend on the params, and drop stale results, matching EventDetail/Checkout (commit 72fdc48)
+- Verified: `npm run build` passes in `frontend/` (123 modules transformed); the backend changes are annotation additions and a clamped `PageRequest` rebuild, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-20
 
 - Validation: a JSON `null` body on `POST /api/checkin` now returns `400 Ticket code is required` — the untyped `Map` body was dereferenced in `TicketController`, so a null body NPE'd into a 500 before `TicketService`'s blank-code guard could run (the same null-body fix the payment failed/demo-pay endpoints got on 2026-12-17, missed here; the demo mirror already used optional chaining) (commit a85185c)
