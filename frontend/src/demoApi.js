@@ -341,6 +341,9 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   if (path === '/api/orders' && method === 'POST') {
     const u = me();
     const { eventId, tierId, quantity, idempotencyKey } = body;
+    // Mirror the backend @Size(max = 255): the key is stored in a
+    // varchar(255) column, so an overlong one is a 400, not a DB 500.
+    if (idempotencyKey && String(idempotencyKey).length > 255) err(400, 'Idempotency key must be 255 characters or fewer');
     if (idempotencyKey) {
       const dupe = db.orders.find(o => o.idempotencyKey === idempotencyKey);
       // Keys are client-chosen: another buyer replaying someone else's key
@@ -402,6 +405,8 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   }
   if (path === '/api/payments/verify' && method === 'POST') {
     const u = me();
+    // Same @Size(max = 255) mirror for the stored eSewa refId.
+    if (body?.refId && String(body.refId).length > 255) err(400, 'refId must be 255 characters or fewer');
     const o = db.orders.find(x => x.id === body.oid && x.userEmail === u.email);
     if (!o) err(404, 'Order not found');
     if (o.status === 'PAID') return orderDto(db, o); // idempotent replay

@@ -78,7 +78,7 @@ public class OrderService {
    * requests return the original order instead of reserving seats twice.
    */
   public record CreateOrderRequest(@NotNull Long eventId, @NotNull Long tierId,
-                                   @Min(1) @Max(10) int quantity, String idempotencyKey) {}
+                                   @Min(1) @Max(10) int quantity, @Size(max = 255) String idempotencyKey) {}
   /** Public view of an order, safe to expose to the buying user. */
   public record OrderDto(String id, Long eventId, String eventTitle, Long tierId, String tierName,
                          int quantity, int amountNpr, String status, Instant createdAt) {
@@ -89,7 +89,8 @@ public class OrderService {
     }
   }
   /** The eSewa redirect parameters a buyer lands back with after paying. */
-  public record VerifyRequest(@NotBlank String oid, @NotBlank String amt, @NotBlank String refId) {}
+  public record VerifyRequest(@NotBlank String oid, @NotBlank String amt,
+                              @NotBlank @Size(max = 255) String refId) {}
 
   /**
    * Creates a PENDING order and atomically reserves seats.
