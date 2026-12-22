@@ -44,7 +44,11 @@ public class EventService {
   }
 
   /** Input for one ticket tier when creating an event. */
-  public record TierInput(@NotBlank @Size(max = 255) String name, @Min(0) int priceNpr, @Min(1) int quantity) {}
+  // priceNpr is capped so price x max order quantity (10) can never
+  // overflow the int amountNpr: an uncapped Rs. 300,000,000 tier made a
+  // 10-ticket order's amount wrap negative and go to eSewa as such.
+  public record TierInput(@NotBlank @Size(max = 255) String name,
+                          @Min(0) @Max(100_000_000) int priceNpr, @Min(1) int quantity) {}
   /** Request body for creating an event; at least one valid tier is required (nested tier fields are validated too). */
   public record CreateEventRequest(
       @NotBlank @Size(max = 255) String title, String description,

@@ -312,8 +312,11 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     for (const t of body.tiers) {
       if (!t.name || !t.name.trim()) err(400, 'Tier name is required');
       if (t.name.trim().length > 255) err(400, 'Tier name must be 255 characters or fewer');
-      if (!(Number(t.priceNpr) >= 0)) err(400, 'Tier price must be 0 or more');
-      if (!(Number(t.quantity) >= 1)) err(400, 'Tier quantity must be at least 1');
+      // Backend price/quantity are ints with price capped at Rs. 100,000,000
+      // (price x 10 must not overflow amountNpr); fractional values the
+      // backend rejects as malformed must not be stored here either.
+      if (!Number.isInteger(Number(t.priceNpr)) || Number(t.priceNpr) < 0 || Number(t.priceNpr) > 100000000) err(400, 'Tier price must be a whole number from 0 to 100000000');
+      if (!Number.isInteger(Number(t.quantity)) || Number(t.quantity) < 1) err(400, 'Tier quantity must be a whole number of at least 1');
     }
     const e = { id: ++db.seq, organizerEmail: u.email, title: body.title.trim(),
       description: body.description || '', venue: body.venue.trim(), city: body.city.trim(),
