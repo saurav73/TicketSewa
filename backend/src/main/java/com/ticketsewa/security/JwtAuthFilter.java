@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -46,11 +47,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     if (header != null && header.startsWith("Bearer ")) {
       String token = header.substring(7);
       if (jwt.isValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
-        String email = jwt.extractEmail(token);
-        UserDetails ud = userDetails.loadUserByUsername(email);
-        var auth = new UsernamePasswordAuthenticationToken(ud, null, ud.getAuthorities());
-        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));
-        SecurityContextHolder.getContext().setAuthentication(auth);
+        try {
+          String email = jwt.extractEmail(token);
+          UserDetails ud = userDetails.loadUserByUsername(email);
+          var auth = new UsernamePasswordAuthenticationToken(ud, null, ud.getAuthorities());
+          auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));
+          SecurityContextHolder.getContext().setAuthentication(auth);
+        } catch (UsernameNotFoundException e) {
+          // A still-valid token for an account that no longer exists (DB
+          // reset/reseed, account removed) must not 500 every request,
+          // public paths included: pass through unauthenticated so
+          // protected paths answer 401/403 and public ones still work.
+        }
       }
     }
     chain.doFilter(req, res);
