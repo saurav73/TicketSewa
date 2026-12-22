@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-22
+
+- Validation: overlong idempotency key / eSewa `refId` now return `400` instead of a misleading `409` / database 500 — both are stored in `varchar(255)` columns but had no length cap (the two stored strings the 2026-12-21 `@Size` pass missed): an overlong key reserved seats, failed at insert, and was misreported by the lost-race recovery as "Order already exists", while an overlong `refId` failed `saveAndFlush` during verification as an unhandled data-integrity 500 after eSewa had confirmed; both are now `@Size(max = 255)` and the demo mirror returns the same 400 (commit 6782258)
+- Validation: tier price is capped so an order amount cannot overflow `int` and go negative — `priceNpr` was only `@Min(0)`, so a Rs. 300,000,000 tier passed validation and a 10-ticket order computed `amountNpr = price x quantity` as a wrapped negative int for the eSewa form and amount check; price is now `@Max(100,000,000)` (price x max quantity 10 stays in range), the demo mirror enforces the same cap and rejects fractional price/quantity, and the create-event inputs carry matching `max`/`step` (commit 1184c83)
+- Auth: a valid JWT for a deleted account no longer 500s every request — the filter validated the token then called `loadUserByUsername` unguarded, so after a DB reset/reseed or account removal the still-unexpired token threw `UsernameNotFoundException` out of the filter chain on every request, public browsing included; it now passes through unauthenticated, so protected paths answer 401/403 and public paths work (commit 89585d9)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed); the backend changes are annotation additions and a try/catch in `JwtAuthFilter`, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-21
 
 - Validation: overlong stored strings now return `400` instead of a database 500 — register name/email and event title/venue/city/bannerUrl/tier name had no length cap but their columns are `varchar(255)`, so a 256+ character value passed validation and failed at insert; they are now `@Size(max = 255)`, and the demo mirror returns the same 400 (its create-event path also 400s on a missing title/venue/city instead of crashing on `.trim()`) (commit a776199)
