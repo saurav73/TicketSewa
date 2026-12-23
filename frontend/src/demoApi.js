@@ -343,7 +343,12 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   // ---- orders ----
   if (path === '/api/orders' && method === 'POST') {
     const u = me();
-    const { eventId, tierId, quantity, idempotencyKey } = body;
+    const { eventId, tierId, quantity, idempotencyKey } = body || {};
+    // Backend quantity is an int @Min(1) @Max(10) validated before the
+    // idempotency lookup: a fractional 1.5 passed the old range check,
+    // reserved 1.5 seats, charged 1.5x the price, then issued 2 tickets.
+    // A null body also crashed on destructuring instead of returning 400.
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) err(400, 'Quantity must be a whole number from 1 to 10');
     // Mirror the backend @Size(max = 255): the key is stored in a
     // varchar(255) column, so an overlong one is a 400, not a DB 500.
     if (idempotencyKey && String(idempotencyKey).length > 255) err(400, 'Idempotency key must be 255 characters or fewer');
@@ -362,7 +367,6 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     if (new Date(e.endsAt || e.startsAt) <= new Date()) err(400, 'Event has already ended');
     const t = db.tiers.find(x => x.id === Number(tierId) && x.eventId === e.id);
     if (!t) err(400, 'Tier does not belong to this event');
-    if (quantity < 1 || quantity > 10) err(400, 'Quantity must be 1-10');
     if (t.quantityTotal - t.quantitySold < quantity) err(409, 'Not enough seats left in this tier');
     t.quantitySold += quantity; // single-threaded: atomic by construction
     const o = { id: rid('ord_'), userEmail: u.email, eventId: e.id, tierId: t.id,
