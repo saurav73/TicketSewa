@@ -113,6 +113,13 @@ public class OrderService {
     User user = userDetails.loadDomainUser(email);
     Event event = events.findById(req.eventId()).orElseThrow(() -> ApiException.notFound("Event not found"));
     if (event.getStatus() != EventStatus.PUBLISHED) throw ApiException.badRequest("Event is not on sale");
+    // Published events stay PUBLISHED after they end, so without this an
+    // order could reserve and pay for seats at an event that is already
+    // over. Multi-day events remain on sale until endsAt (door sales);
+    // single-day events (no endsAt) close at startsAt.
+    var saleEndsAt = event.getEndsAt() != null ? event.getEndsAt() : event.getStartsAt();
+    if (!saleEndsAt.isAfter(java.time.LocalDateTime.now()))
+      throw ApiException.badRequest("Event has already ended");
     TicketTier tier = tiers.findById(req.tierId()).orElseThrow(() -> ApiException.notFound("Ticket tier not found"));
     if (!tier.getEvent().getId().equals(event.getId())) throw ApiException.badRequest("Tier does not belong to this event");
 

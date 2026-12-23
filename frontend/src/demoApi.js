@@ -356,6 +356,10 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     }
     const e = db.events.find(x => x.id === Number(eventId));
     if (!e || e.status !== 'PUBLISHED') err(400, 'Event is not on sale');
+    // Mirror the backend: published events stay PUBLISHED after they end,
+    // so reject orders once endsAt (or startsAt for single-day events)
+    // has passed instead of selling seats at an event that is over.
+    if (new Date(e.endsAt || e.startsAt) <= new Date()) err(400, 'Event has already ended');
     const t = db.tiers.find(x => x.id === Number(tierId) && x.eventId === e.id);
     if (!t) err(400, 'Tier does not belong to this event');
     if (quantity < 1 || quantity > 10) err(400, 'Quantity must be 1-10');
