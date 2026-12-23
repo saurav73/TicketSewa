@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-23
+
+- Orders: events that have already ended no longer sell tickets — published events stay `PUBLISHED` after they finish and `createOrder` only checked status, so seats could be reserved and paid for at an event that was already over; sales now close at `endsAt` for multi-day events (door sales keep working) or at `startsAt` for single-day events with no `endsAt`, returning `400 Event has already ended`, and the demo mirror returns the same 400 (commit 67e2a21)
+- Check-in: gate check-in no longer admits tickets to a cancelled event — cancelling stops new orders but left issued tickets `VALID`, so holders were admitted and the ticket burned to `USED`; it now returns a `CANCELLED` verdict without flipping the status, leaving the ticket `VALID` for refund handling, the demo mirror does the same, and the check-in box heading no longer labels every non-admitted result "Already used" (cancelled/refunded get their own labels) (commit 0f25186)
+- Demo mirror: fractional/string order quantity and a null order body now return `400` — backend quantity is an `int @Min(1) @Max(10)` validated before the idempotency lookup, but the demo only range-checked, so quantity 1.5 reserved 1.5 seats, charged 1.5x the price and issued 2 tickets, and a null body crashed on destructuring; it now requires a whole number 1-10 up front (commit ef4e353)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed) and a Node harness against `demoApi` confirmed the fractional/string/null quantity 400s, the ended-event 400, in-progress multi-day sales still working, and cancelled-event check-in returning `CANCELLED` twice without burning the ticket; the backend changes are small guards in `OrderService`/`TicketService`, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-22
 
 - Validation: overlong idempotency key / eSewa `refId` now return `400` instead of a misleading `409` / database 500 — both are stored in `varchar(255)` columns but had no length cap (the two stored strings the 2026-12-21 `@Size` pass missed): an overlong key reserved seats, failed at insert, and was misreported by the lost-race recovery as "Order already exists", while an overlong `refId` failed `saveAndFlush` during verification as an unhandled data-integrity 500 after eSewa had confirmed; both are now `@Size(max = 255)` and the demo mirror returns the same 400 (commit 6782258)
