@@ -1,6 +1,7 @@
 package com.ticketsewa.ticket;
 
 import com.ticketsewa.common.ApiException;
+import com.ticketsewa.event.EventStatus;
 import com.ticketsewa.order.PurchaseOrder;
 import com.ticketsewa.security.CustomUserDetailsService;
 import com.ticketsewa.user.Role;
@@ -108,6 +109,13 @@ public class TicketService {
     if (t.getStatus() != TicketStatus.VALID)
       return new CheckinResult(t.getCode(), t.getEvent().getTitle(), t.getTier().getName(),
           t.getHolder().getName(), t.getStatus().name(), "Ticket is not valid");
+    // Cancelling an event stops new orders but left already-issued tickets
+    // VALID, so the gate still admitted holders to a cancelled event and
+    // burned the ticket to USED. Refuse without flipping the status, so
+    // the ticket stays VALID for refund handling.
+    if (t.getEvent().getStatus() == EventStatus.CANCELLED)
+      return new CheckinResult(t.getCode(), t.getEvent().getTitle(), t.getTier().getName(),
+          t.getHolder().getName(), "CANCELLED", "Event was cancelled");
 
     int updated = tickets.checkIn(t.getCode(), TicketStatus.VALID, TicketStatus.USED, java.time.Instant.now());
     if (updated == 0)

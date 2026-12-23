@@ -455,6 +455,11 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
       save(db);
       return { ...base, status: 'ALREADY_USED', message: 'Ticket was already used' };
     }
+    // Mirror the backend: a cancelled event's issued tickets stay VALID,
+    // so refuse at the gate without burning the ticket to USED.
+    if (e.status === 'CANCELLED') {
+      return { ...base, status: 'CANCELLED', message: 'Event was cancelled' };
+    }
     t.status = 'USED';
     t.usedAt = new Date().toISOString();
     save(db);
