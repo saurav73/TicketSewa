@@ -304,13 +304,23 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   if (path === '/api/organizer/events' && method === 'POST') {
     const u = me();
     if (!isOrg(u)) err(403, 'Organizer only');
-    if (!body?.title?.trim() || !body?.venue?.trim() || !body?.city?.trim()) err(400, 'Title, venue and city are required');
+    if (typeof body?.title !== 'string' || !body.title.trim()
+        || typeof body?.venue !== 'string' || !body.venue.trim()
+        || typeof body?.city !== 'string' || !body.city.trim()) err(400, 'Title, venue and city are required');
+    if ((body.description != null && typeof body.description !== 'string')
+        || (body.bannerUrl != null && typeof body.bannerUrl !== 'string')) err(400, 'Description and banner URL must be text');
+    // Backend startsAt is @NotNull LocalDateTime, so a missing or
+    // unparseable date is a 400 there; here new Date(undefined) is NaN,
+    // every comparison against it is false, and the later toISOString()
+    // threw a RangeError instead of returning that 400.
+    if (typeof body.startsAt !== 'string' || Number.isNaN(Date.parse(body.startsAt))) err(400, 'A valid start date is required');
+    if (body.endsAt != null && (typeof body.endsAt !== 'string' || Number.isNaN(Date.parse(body.endsAt)))) err(400, 'End date is not a valid date');
     if (new Date(body.startsAt) < new Date()) err(400, 'Event must start in the future');
     if (body.endsAt && new Date(body.endsAt) <= new Date(body.startsAt)) err(400, 'Event must end after it starts');
     if ([body.title, body.venue, body.city, body.bannerUrl || ''].some(v => v.trim().length > 255)) err(400, 'Title, venue, city and banner URL must be 255 characters or fewer');
     if (!Array.isArray(body.tiers) || body.tiers.length === 0) err(400, 'At least one ticket tier is required');
     for (const t of body.tiers) {
-      if (!t.name || !t.name.trim()) err(400, 'Tier name is required');
+      if (typeof t?.name !== 'string' || !t.name.trim()) err(400, 'Tier name is required');
       if (t.name.trim().length > 255) err(400, 'Tier name must be 255 characters or fewer');
       // Backend price/quantity are ints with price capped at Rs. 100,000,000
       // (price x 10 must not overflow amountNpr); fractional values the
