@@ -7,6 +7,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * Sign-up, login and current-user profile logic. Handles password hashing,
  * email normalization, self-admin-registration rejection, and JWT issuance
@@ -14,6 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class AuthService {
+  // BCrypt only hashes the first 72 bytes of a password and silently
+  // ignores the rest, so without a cap two passwords differing only
+  // after byte 72 would both log in. Reject longer passwords instead
+  // of storing a hash of a prefix the user did not choose.
+  private static final int MAX_PASSWORD_BYTES = 72;
+
   private final UserRepository users;
   private final PasswordEncoder encoder;
   private final JwtService jwt;
@@ -52,6 +60,8 @@ public class AuthService {
    */
   @Transactional
   public AuthResponse register(RegisterRequest req) {
+    if (passwordTooLong(req.password()))
+      throw ApiException.badRequest("password is too long (max 72 bytes)");
     String email = req.email().trim().toLowerCase();
     if (users.existsByEmail(email)) throw ApiException.conflict("Email already registered");
     Role role = req.role() == null ? Role.ATTENDEE : req.role();
@@ -71,8 +81,14 @@ public class AuthService {
   public AuthResponse login(LoginRequest req) {
     String email = req.email().trim().toLowerCase();
     User u = users.findByEmail(email).orElseThrow(() -> ApiException.unauthorized("Invalid email or password"));
-    if (!encoder.matches(req.password(), u.getPasswordHash()))
+    // Same 72-byte cap as register: matches() truncates too, so an
+    // overlong variant of the real password must not authenticate.
+    if (passwordTooLong(req.password()) || !encoder.matches(req.password(), u.getPasswordHash()))
       throw ApiException.unauthorized("Invalid email or password");
     return new AuthResponse(jwt.generate(u.getEmail(), u.getRole().name()), u.getName(), u.getEmail(), u.getRole().name());
+  }
+
+  private static boolean passwordTooLong(String password) {
+    return password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES;
   }
 }

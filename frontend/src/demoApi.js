@@ -259,6 +259,9 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     // on a missing field or storing a blank/short password.
     if (!name?.trim() || !email?.trim() || !password?.trim()) err(400, 'Name, email and password are required');
     if (password.length < 6) err(400, 'password must be at least 6 characters');
+    // Backend BCrypt silently truncates past 72 bytes, so it rejects
+    // longer passwords; mirror the byte-length cap (not character count).
+    if (new TextEncoder().encode(password).length > 72) err(400, 'password is too long (max 72 bytes)');
     if (name.trim().length > 255 || email.trim().length > 255) err(400, 'Name and email must be 255 characters or fewer');
     const em = email.trim().toLowerCase();
     if (db.users.some(u => u.email === em)) err(409, 'Email already registered');
