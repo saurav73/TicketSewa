@@ -159,7 +159,26 @@ public class OrderService {
   public Map<String, Object> paymentForm(String email, String orderId) {
     PurchaseOrder o = getOwnedOrder(email, orderId);
     if (o.getStatus() != OrderStatus.PENDING) throw ApiException.badRequest("Order is not payable");
+    assertEventPayable(o);
     return Map.of("paymentUrl", esewa.paymentUrl(), "fields", esewa.buildPaymentForm(o), "order", OrderDto.of(o));
+  }
+
+  /**
+   * An order can outlive its event: created while on sale, then the event
+   * is cancelled (or ends) inside the 30-minute hold. createOrder rejects
+   * new orders in both cases, but payment could still be started for the
+   * existing one, charging the buyer for tickets the gate will refuse.
+   * Guard the two payment-start paths (eSewa form, demo pay); verification
+   * is deliberately not guarded, because by then eSewa has taken the money
+   * and the issued ticket is the buyer's refund record.
+   */
+  private void assertEventPayable(PurchaseOrder o) {
+    Event event = o.getEvent();
+    if (event.getStatus() != EventStatus.PUBLISHED)
+      throw ApiException.badRequest("Event is not on sale");
+    var saleEndsAt = event.getEndsAt() != null ? event.getEndsAt() : event.getStartsAt();
+    if (!saleEndsAt.isAfter(java.time.LocalDateTime.now()))
+      throw ApiException.badRequest("Event has already ended");
   }
 
   /**
@@ -235,6 +254,7 @@ public class OrderService {
     assertOwner(email, o);
     if (o.getStatus() == OrderStatus.PAID) return OrderDto.of(o);
     if (o.getStatus() != OrderStatus.PENDING) throw ApiException.badRequest("Order is no longer payable");
+    assertEventPayable(o);
     o.setEsewaRefId("DEMO-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
     o.setStatus(OrderStatus.PAID);
     o.setPaidAt(Instant.now());

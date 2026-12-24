@@ -381,11 +381,21 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     return db.orders.filter(o => o.userEmail === u.email)
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(o => orderDto(db, o));
   }
+  // Mirror the backend: an order created while on sale can outlive its
+  // event (cancelled, or ended inside the hold), and payment must not
+  // start for it in either case. Verification stays unguarded: by then
+  // the money is taken and the ticket is the refund record.
+  const assertEventPayable = (o) => {
+    const e = db.events.find(x => x.id === o.eventId);
+    if (!e || e.status !== 'PUBLISHED') err(400, 'Event is not on sale');
+    if (new Date(e.endsAt || e.startsAt) <= new Date()) err(400, 'Event has already ended');
+  };
   if (seg[1] === 'orders' && seg[3] === 'payment-form' && method === 'POST') {
     const u = me();
     const o = db.orders.find(x => x.id === seg[2] && x.userEmail === u.email);
     if (!o) err(404, 'Order not found');
     if (o.status !== 'PENDING') err(400, 'Order is not payable');
+    assertEventPayable(o);
     return { paymentUrl: 'demo', fields: { amt: String(o.amountNpr), pid: o.id }, order: orderDto(db, o) };
   }
   if (seg[1] === 'orders' && seg.length === 3 && method === 'GET') {
@@ -412,6 +422,7 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     if (!o) err(404, 'Order not found');
     if (o.status === 'PAID') return orderDto(db, o);
     if (o.status !== 'PENDING') err(400, 'Order is no longer payable');
+    assertEventPayable(o);
     return payOrder(o);
   }
   if (path === '/api/payments/verify' && method === 'POST') {
