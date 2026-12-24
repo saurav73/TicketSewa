@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-24
+
+- Payments: payment can no longer be started for a cancelled or ended event — an order created while on sale can outlive its event inside the 30-minute hold, and while `createOrder` rejects new orders once an event is cancelled or over, `payment-form` and `demo-pay` only checked the order was `PENDING`, so the buyer could still be charged for tickets the gate refuses; both payment-start paths now re-check the event (`400 Event is not on sale` / `400 Event has already ended`), the demo mirror does the same, and verification is deliberately unguarded because by then eSewa has taken the money and the issued ticket is the refund record (commit f05857c)
+- Demo mirror: a missing/unparseable event date and non-text fields now return `400` instead of crashing — backend `startsAt` is a `@NotNull LocalDateTime`, but the demo compared `new Date(undefined)` (NaN, so every comparison was false) and then threw a `RangeError` on `toISOString()`; numeric title/tier-name and object description/bannerUrl likewise crashed on `.trim()` or were stored to break rendering (commit 7704626)
+- Auth: passwords are capped at BCrypt's 72-byte limit instead of being silently truncated — BCrypt only hashes the first 72 bytes, so a longer password was stored as a hash of its prefix and any variant differing only after byte 72 also logged in; register now returns `400` past 72 UTF-8 bytes, login rejects an overlong variant with the generic `401`, and the demo mirror enforces the same byte-length cap (commit 5c1748d)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed) and Node harnesses against `demoApi` confirmed the cancelled/ended payment-start 400s with live-event payment still working, the malformed-date/non-text create-event 400s with valid creation still working, and the 72-byte password boundary (72 ASCII and 36 two-byte characters accepted, 73 ASCII and 40 two-byte rejected, overlong login variant 401); the backend changes are small guards in `OrderService`/`AuthService`, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-23
 
 - Orders: events that have already ended no longer sell tickets — published events stay `PUBLISHED` after they finish and `createOrder` only checked status, so seats could be reserved and paid for at an event that was already over; sales now close at `endsAt` for multi-day events (door sales keep working) or at `startsAt` for single-day events with no `endsAt`, returning `400 Event has already ended`, and the demo mirror returns the same 400 (commit 67e2a21)
