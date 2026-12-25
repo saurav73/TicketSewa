@@ -92,7 +92,7 @@ function CreateEvent({ onCreated }) {
             style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', flex: 2 }} />
           <input placeholder="Price (Rs)" aria-label={`Tier ${i + 1} price in rupees`} type="number" min="0" max="100000000" step="1" required value={t.priceNpr} onChange={e => setTier(i, 'priceNpr', e.target.value)}
             style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', flex: 1 }} />
-          <input placeholder="Qty" aria-label={`Tier ${i + 1} quantity`} type="number" min="1" step="1" required value={t.quantity} onChange={e => setTier(i, 'quantity', e.target.value)}
+          <input placeholder="Qty" aria-label={`Tier ${i + 1} quantity`} type="number" min="1" max="1000000" step="1" required value={t.quantity} onChange={e => setTier(i, 'quantity', e.target.value)}
             style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', flex: 1 }} />
           {tiers.length > 1 && <button type="button" className="btn ghost" onClick={() => setTiers(tiers.filter((_, j) => j !== i))} aria-label={`Remove tier ${i + 1}`}>✕</button>}
         </div>

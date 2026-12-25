@@ -47,8 +47,14 @@ public class EventService {
   // priceNpr is capped so price x max order quantity (10) can never
   // overflow the int amountNpr: an uncapped Rs. 300,000,000 tier made a
   // 10-ticket order's amount wrap negative and go to eSewa as such.
+  // quantity is capped for the same reason: reserveSeats checks
+  // quantitySold + qty <= quantityTotal in int arithmetic, so a tier
+  // near Integer.MAX_VALUE seats would wrap that sum negative and the
+  // conditional update would keep reserving past the tier's total.
+  // 1,000,000 seats is far beyond any real venue.
   public record TierInput(@NotBlank @Size(max = 255) String name,
-                          @Min(0) @Max(100_000_000) int priceNpr, @Min(1) int quantity) {}
+                          @Min(0) @Max(100_000_000) int priceNpr,
+                          @Min(1) @Max(1_000_000) int quantity) {}
   /** Request body for creating an event; at least one valid tier is required (nested tier fields are validated too). */
   public record CreateEventRequest(
       @NotBlank @Size(max = 255) String title, String description,

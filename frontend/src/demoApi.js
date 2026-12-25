@@ -329,7 +329,10 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
       // (price x 10 must not overflow amountNpr); fractional values the
       // backend rejects as malformed must not be stored here either.
       if (!Number.isInteger(Number(t.priceNpr)) || Number(t.priceNpr) < 0 || Number(t.priceNpr) > 100000000) err(400, 'Tier price must be a whole number from 0 to 100000000');
-      if (!Number.isInteger(Number(t.quantity)) || Number(t.quantity) < 1) err(400, 'Tier quantity must be a whole number of at least 1');
+      // Same 1,000,000 cap as the backend @Max: an uncapped quantity near
+      // Integer.MAX_VALUE would overflow reserveSeats' int sum there, and
+      // values past the int range are malformed input, not a huge venue.
+      if (!Number.isInteger(Number(t.quantity)) || Number(t.quantity) < 1 || Number(t.quantity) > 1000000) err(400, 'Tier quantity must be a whole number from 1 to 1000000');
     }
     const e = { id: ++db.seq, organizerEmail: u.email, title: body.title.trim(),
       description: body.description || '', venue: body.venue.trim(), city: body.city.trim(),
