@@ -255,9 +255,14 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   // ---- auth ----
   if (path === '/api/auth/register' && method === 'POST') {
     const { name, email, password, role } = body || {};
-    // Mirror the backend @NotBlank/@Size(min=6) rules instead of crashing
-    // on a missing field or storing a blank/short password.
-    if (!name?.trim() || !email?.trim() || !password?.trim()) err(400, 'Name, email and password are required');
+    // Mirror the backend @NotBlank/@Email/@Size(min=6) rules and the Role
+    // enum instead of crashing on a missing/non-text field (123?.trim is
+    // not a function), storing a malformed email as the login id, or
+    // accepting an unknown role the backend rejects as malformed JSON.
+    if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' || !email.trim()
+        || typeof password !== 'string' || !password.trim()) err(400, 'Name, email and password are required');
+    if (!/^[^\s@]+@[^\s@]+$/.test(email.trim())) err(400, 'email must be a valid email address');
+    if (role != null && !['ATTENDEE', 'ORGANIZER', 'ADMIN'].includes(role)) err(400, 'Unknown role');
     if (password.length < 6) err(400, 'password must be at least 6 characters');
     // Backend BCrypt silently truncates past 72 bytes, so it rejects
     // longer passwords; mirror the byte-length cap (not character count).
@@ -271,6 +276,12 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     return { token: 'demo-' + em, name: name.trim(), email: em, role: role || 'ATTENDEE' };
   }
   if (path === '/api/auth/login' && method === 'POST') {
+    // Backend LoginRequest is @Email @NotBlank / @NotBlank, validated
+    // before the lookup: a null body or missing/non-text email crashed
+    // here on .trim() instead of returning that 400.
+    if (typeof body?.email !== 'string' || !body.email.trim()
+        || typeof body?.password !== 'string' || !body.password.trim()) err(400, 'Email and password are required');
+    if (!/^[^\s@]+@[^\s@]+$/.test(body.email.trim())) err(400, 'email must be a valid email address');
     const em = body.email.trim().toLowerCase();
     const u = db.users.find(x => x.email === em && x.pass === body.password);
     if (!u) err(401, 'Invalid email or password');
