@@ -454,8 +454,18 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   }
   if (path === '/api/payments/verify' && method === 'POST') {
     const u = me();
+    // Backend VerifyRequest is @NotBlank oid/amt/refId, validated before
+    // the order lookup (so even a PAID replay with a malformed body is a
+    // 400 there). The demo only length-checked refId: a missing/blank
+    // refId or amt still paid the order and issued tickets, a missing
+    // oid 404'd, a null body crashed, and Number() accepted hex amounts
+    // ('0x320' = 800) that the backend's BigDecimal comparison rejects.
+    if (typeof body?.oid !== 'string' || !body.oid.trim()
+        || typeof body?.amt !== 'string' || !body.amt.trim()
+        || typeof body?.refId !== 'string' || !body.refId.trim()) err(400, 'oid, amt and refId are required');
     // Same @Size(max = 255) mirror for the stored eSewa refId.
-    if (body?.refId && String(body.refId).length > 255) err(400, 'refId must be 255 characters or fewer');
+    if (body.refId.length > 255) err(400, 'refId must be 255 characters or fewer');
+    if (!/^-?\d+(\.\d+)?$/.test(body.amt.trim())) err(400, 'Amount mismatch');
     const o = db.orders.find(x => x.id === body.oid && x.userEmail === u.email);
     if (!o) err(404, 'Order not found');
     if (o.status === 'PAID') return orderDto(db, o); // idempotent replay
