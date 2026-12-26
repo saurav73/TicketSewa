@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-26
+
+- Demo mirror: order creation now matches the backend's id validation and blank-key handling — `eventId`/`tierId` are `@NotNull Long`s validated before the idempotency lookup, but the demo returned the original order on a replay missing them, treated a blank idempotency key as a real key (a second order with key `"   "` replayed the first instead of creating a distinct order as the backend's blank-as-absent UUID path does), and reported unknown event/tier ids as `400` where the backend `404`s; a tier from another event stays `400` (commit 41aa0e1)
+- Demo mirror: payment-failed no longer silently succeeds for an unknown or another buyer's order — backend `markFailedByBuyer` `404`s an unknown `oid` and `403`s a non-owner, but the demo filtered by owner and returned success either way, so the payment-failed page told the buyer their held seats were released when nothing was released; a non-text `oid` also slipped through `String()` coercion instead of the `400` a malformed `Map` body gets (commit 81a5313)
+- Demo mirror: check-in returns `400` for a non-text code and `REFUNDED` for a refunded ticket — `body.code?.trim()` threw a `TypeError` on a numeric/object code where the backend `Map<String, String>` body rejects it as malformed, and every non-`VALID` ticket was labelled `ALREADY_USED`, so a refunded holder was told at the gate that their ticket had already been used where the backend returns the ticket's own `REFUNDED` status (commit 923471c)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed) and a Node harness against `demoApi` passed 14/14 (blank-key distinct orders, missing-id replay 400 with valid replay preserved, unknown event/tier 404s, payment-failed 404/403/400 with own-order seat release preserved, non-text check-in 400s, refunded/used verdicts); no backend code changed today, and Java still cannot compile here (no JDK on this machine)
+
 ## 2026-12-25
 
 - Validation: tier quantity is capped so seat reservation cannot overflow `int` — `quantity` was only `@Min(1)`, so a tier near `Integer.MAX_VALUE` seats made `reserveSeats`' `quantitySold + qty <= quantityTotal` check wrap negative and the conditional update would keep reserving past the tier total; quantity is now `@Max(1,000,000)` (far beyond any real venue), the demo mirror enforces the same cap instead of storing quantities past the backend `int` range, and the create-event quantity input carries the matching `max` (commit b102186)
