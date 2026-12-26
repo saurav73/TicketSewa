@@ -514,7 +514,10 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   }
   if (path === '/api/checkin' && method === 'POST') {
     const u = me();
-    if (!body?.code?.trim()) err(400, 'Ticket code is required');
+    // body.code?.trim() crashes on a numeric/object code (123?.trim is
+    // not a function); the backend Map<String, String> body rejects a
+    // non-text code as malformed instead.
+    if (typeof body?.code !== 'string' || !body.code.trim()) err(400, 'Ticket code is required');
     const t = db.tickets.find(x => x.code === body.code.trim().toUpperCase());
     if (!t) err(404, 'Unknown ticket code');
     const e = db.events.find(x => x.id === t.eventId);
@@ -522,9 +525,14 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     const holder = db.users.find(x => x.email === t.holderEmail) || {};
     const tier = db.tiers.find(x => x.id === t.tierId) || {};
     const base = { code: t.code, eventTitle: e.title, tierName: tier.name, holderName: holder.name };
-    if (t.status !== 'VALID') {
-      save(db);
+    if (t.status === 'USED') {
       return { ...base, status: 'ALREADY_USED', message: 'Ticket was already used' };
+    }
+    // Backend returns the ticket's own status for a non-VALID, non-USED
+    // ticket (REFUNDED); the demo labelled it ALREADY_USED, so the gate
+    // told a refunded holder their ticket had already been used.
+    if (t.status !== 'VALID') {
+      return { ...base, status: t.status, message: 'Ticket is not valid' };
     }
     // Mirror the backend: a cancelled event's issued tickets stay VALID,
     // so refuse at the gate without burning the ticket to USED.
