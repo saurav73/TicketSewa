@@ -376,29 +376,42 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     // reserved 1.5 seats, charged 1.5x the price, then issued 2 tickets.
     // A null body also crashed on destructuring instead of returning 400.
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) err(400, 'Quantity must be a whole number from 1 to 10');
+    // Backend eventId/tierId are @NotNull Longs validated before the
+    // idempotency lookup, so a replay missing them is a 400 there; the
+    // demo returned the original order without ever checking them.
+    if (!['number', 'string'].includes(typeof eventId) || !Number.isInteger(Number(eventId)) || eventId === ''
+        || !['number', 'string'].includes(typeof tierId) || !Number.isInteger(Number(tierId)) || tierId === '') err(400, 'Event and tier are required');
     // Mirror the backend @Size(max = 255): the key is stored in a
     // varchar(255) column, so an overlong one is a 400, not a DB 500.
     if (idempotencyKey && String(idempotencyKey).length > 255) err(400, 'Idempotency key must be 255 characters or fewer');
-    if (idempotencyKey) {
-      const dupe = db.orders.find(o => o.idempotencyKey === idempotencyKey);
+    // Backend treats a blank key as absent (generates a UUID), so two
+    // orders sent with key "   " are distinct there; the demo stored the
+    // blank key and replayed the first order (or 409'd another buyer).
+    const idemKey = typeof idempotencyKey === 'string' && idempotencyKey.trim() ? idempotencyKey : null;
+    if (idemKey) {
+      const dupe = db.orders.find(o => o.idempotencyKey === idemKey);
       // Keys are client-chosen: another buyer replaying someone else's key
       // must not receive that order (backend returns the same 409).
       if (dupe && dupe.userEmail !== u.email) err(409, 'Order already exists');
       if (dupe) return orderDto(db, dupe);
     }
     const e = db.events.find(x => x.id === Number(eventId));
-    if (!e || e.status !== 'PUBLISHED') err(400, 'Event is not on sale');
+    // Backend: unknown event/tier ids are 404s; only a known event that
+    // is not published (or a tier from another event) is a 400.
+    if (!e) err(404, 'Event not found');
+    if (e.status !== 'PUBLISHED') err(400, 'Event is not on sale');
     // Mirror the backend: published events stay PUBLISHED after they end,
     // so reject orders once endsAt (or startsAt for single-day events)
     // has passed instead of selling seats at an event that is over.
     if (new Date(e.endsAt || e.startsAt) <= new Date()) err(400, 'Event has already ended');
-    const t = db.tiers.find(x => x.id === Number(tierId) && x.eventId === e.id);
-    if (!t) err(400, 'Tier does not belong to this event');
+    const t = db.tiers.find(x => x.id === Number(tierId));
+    if (!t) err(404, 'Ticket tier not found');
+    if (t.eventId !== e.id) err(400, 'Tier does not belong to this event');
     if (t.quantityTotal - t.quantitySold < quantity) err(409, 'Not enough seats left in this tier');
     t.quantitySold += quantity; // single-threaded: atomic by construction
     const o = { id: rid('ord_'), userEmail: u.email, eventId: e.id, tierId: t.id,
       quantity, amountNpr: t.priceNpr * quantity, status: 'PENDING', esewaRefId: null,
-      idempotencyKey: idempotencyKey || rid('idem_'), createdAt: new Date().toISOString(), paidAt: null };
+      idempotencyKey: idemKey || rid('idem_'), createdAt: new Date().toISOString(), paidAt: null };
     db.orders.push(o);
     save(db);
     return orderDto(db, o);
