@@ -489,9 +489,15 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
   }
   if (path === '/api/payments/failed' && method === 'POST') {
     const u = me();
-    if (!String(body?.oid ?? '').trim()) err(400, 'Order id is required');
-    const o = db.orders.find(x => x.id === body.oid && x.userEmail === u.email);
-    if (o && o.status === 'PENDING') {
+    if (typeof body?.oid !== 'string' || !body.oid.trim()) err(400, 'Order id is required');
+    // Backend markFailedByBuyer 404s an unknown order and 403s another
+    // buyer's; the demo silently returned success for both, so the
+    // payment-failed page told the buyer their seats were released when
+    // nothing had been released at all.
+    const o = db.orders.find(x => x.id === body.oid);
+    if (!o) err(404, 'Order not found');
+    if (o.userEmail !== u.email) err(403, 'Not your order');
+    if (o.status === 'PENDING') {
       o.status = 'FAILED';
       const t = db.tiers.find(x => x.id === o.tierId);
       if (t) t.quantitySold = Math.max(0, t.quantitySold - o.quantity);
