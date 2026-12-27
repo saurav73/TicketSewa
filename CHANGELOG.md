@@ -2,6 +2,13 @@
 
 All notable changes to this project, newest first.
 
+## 2026-12-27
+
+- Payments: a reused eSewa `refId` can no longer pay a second order or `500` — `esewaRefId` is unique so one eSewa transaction can never pay two orders, but replaying the same redirect against a second order hit that constraint as an unhandled `DataIntegrityViolationException` (a `500` after eSewa had confirmed); it now returns `409 Payment reference already used` and the transaction rollback leaves the second order `PENDING`. The demo mirror discarded the supplied `refId` entirely and paid the second order too, issuing a second set of tickets for one payment; it now stores the `refId` and conflicts on reuse, while a `PAID` replay of the same order still succeeds (commit a00f5e7)
+- Demo mirror: order creation returns `400` for a non-text idempotency key instead of silently dropping it — the backend `idempotencyKey` is a `String` field so a numeric/object key is malformed there, but the demo's `typeof` check treated it as absent, so a retried order with such a key reserved seats and charged again instead of replaying the first order; a missing/blank key still creates a distinct order and a valid key still replays (commit 630b9a2)
+- Demo mirror: demo-pay returns `400` for a non-text `orderId` instead of `404` — `String()` coercion let a numeric/object `orderId` through to the order lookup, where the backend `Map<String, String>` body rejects it as malformed (the same non-text fix payment-failed got on 2026-12-26, missed on this sibling endpoint); a missing/blank id stays `400` and an unknown text id stays `404` (commit 0b5db91)
+- Verified: `npm run build` passes in `frontend/` (Vite 5.4.21, 123 modules transformed) and a Node harness against `demoApi` passed 16/16 (non-text demo-pay `orderId` 400s with unknown-text 404 preserved, non-text idempotency-key 400s with valid-key replay preserved, `refId` reuse on a second order `409` leaving it `PENDING` with same-order `PAID` replay and fresh-`refId` payment preserved); the backend change is a try/catch around `saveAndFlush` in `OrderService.verifyPayment`, syntax-checked by eye but not compiled here (no JDK on this machine)
+
 ## 2026-12-26
 
 - Demo mirror: order creation now matches the backend's id validation and blank-key handling — `eventId`/`tierId` are `@NotNull Long`s validated before the idempotency lookup, but the demo returned the original order on a replay missing them, treated a blank idempotency key as a real key (a second order with key `"   "` replayed the first instead of creating a distinct order as the backend's blank-as-absent UUID path does), and reported unknown event/tier ids as `400` where the backend `404`s; a tier from another event stays `400` (commit 41aa0e1)
