@@ -381,9 +381,14 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     // demo returned the original order without ever checking them.
     if (!['number', 'string'].includes(typeof eventId) || !Number.isInteger(Number(eventId)) || eventId === ''
         || !['number', 'string'].includes(typeof tierId) || !Number.isInteger(Number(tierId)) || tierId === '') err(400, 'Event and tier are required');
+    // Backend idempotencyKey is a String field, so a numeric/object key
+    // is malformed JSON there; here it fell through the typeof check
+    // below and was silently treated as absent, so a retried order with
+    // such a key reserved seats again instead of replaying the first.
+    if (idempotencyKey != null && typeof idempotencyKey !== 'string') err(400, 'Idempotency key must be text');
     // Mirror the backend @Size(max = 255): the key is stored in a
     // varchar(255) column, so an overlong one is a 400, not a DB 500.
-    if (idempotencyKey && String(idempotencyKey).length > 255) err(400, 'Idempotency key must be 255 characters or fewer');
+    if (idempotencyKey && idempotencyKey.length > 255) err(400, 'Idempotency key must be 255 characters or fewer');
     // Backend treats a blank key as absent (generates a UUID), so two
     // orders sent with key "   " are distinct there; the demo stored the
     // blank key and replayed the first order (or 409'd another buyer).
