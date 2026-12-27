@@ -216,11 +216,19 @@ public class OrderService {
       throw ApiException.badRequest("Payment could not be verified with eSewa");
     }
     // Unique constraint on esewaRefId is the final guard: the same eSewa
-    // transaction can never pay two orders.
+    // transaction can never pay two orders. A reused refId (the same
+    // redirect replayed against a second order) hit that constraint as
+    // an unhandled DataIntegrityViolationException — a 500 after eSewa
+    // had confirmed — instead of a clean conflict; the transaction
+    // rolls back, so the second order stays PENDING and unpaid.
     o.setEsewaRefId(req.refId());
     o.setStatus(OrderStatus.PAID);
     o.setPaidAt(Instant.now());
-    orders.saveAndFlush(o);
+    try {
+      orders.saveAndFlush(o);
+    } catch (DataIntegrityViolationException e) {
+      throw ApiException.conflict("Payment reference already used");
+    }
     tickets.issueTickets(o);
     log.info("Order {} paid, {} tickets issued", o.getId(), o.getQuantity());
     return OrderDto.of(o);

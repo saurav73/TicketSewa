@@ -452,10 +452,10 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
 
   // ---- payments ----
   if (path === '/api/payments/demo/enabled') return { demoMode: true };
-  const payOrder = (o) => {
+  const payOrder = (o, refId) => {
     o.status = 'PAID';
     o.paidAt = new Date().toISOString();
-    o.esewaRefId = 'DEMO-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    o.esewaRefId = refId || 'DEMO-' + Math.random().toString(36).slice(2, 8).toUpperCase();
     issueTickets(db, o);
     save(db);
     return orderDto(db, o);
@@ -493,8 +493,14 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     if (o.status === 'PAID') return orderDto(db, o); // idempotent replay
     if (o.status !== 'PENDING') err(400, 'Order is no longer payable');
     if (o.amountNpr !== Number(body.amt)) err(400, 'Amount mismatch');
+    // Backend esewaRefId is unique, so one eSewa transaction can never
+    // pay two orders; the demo discarded the supplied refId and paid
+    // the second order too, issuing a second set of tickets for one
+    // payment. Store the refId and conflict on reuse (a PAID replay of
+    // the same order already returned above).
+    if (db.orders.some(x => x.id !== o.id && x.esewaRefId === body.refId)) err(409, 'Payment reference already used');
     // demo: the "eSewa" verification always succeeds
-    return payOrder(o);
+    return payOrder(o, body.refId);
   }
   if (path === '/api/payments/failed' && method === 'POST') {
     const u = me();
