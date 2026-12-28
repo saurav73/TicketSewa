@@ -38,15 +38,36 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
+  // Read the body once as text and parse it ourselves: res.json() on an
+  // empty body (a void endpoint answering 200 with a JSON content type,
+  // a proxy stripping the body) threw a bare SyntaxError with no
+  // .status, so callers that branch on error.status (auth token
+  // cleanup) or show error.message got "Unexpected end of JSON input"
+  // instead of the documented contract.
+  const text = await res.text();
+  let data = null;
+  let parsed = false;
+  if (text) {
+    try { data = JSON.parse(text); parsed = true; } catch { /* non-JSON body: handled below */ }
+  }
   if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    const e = new Error(err.error || `Request failed (${res.status})`);
+    const msg = data && typeof data.error === 'string' && data.error
+      ? data.error : `Request failed (${res.status})`;
+    const e = new Error(msg);
     e.status = res.status;
     throw e;
   }
-  if (res.status === 204) return null;
+  if (res.status === 204 || !text) return null;
   const ct = res.headers.get('content-type') || '';
-  return ct.includes('application/json') ? res.json() : res.text();
+  if (ct.includes('application/json')) {
+    if (!parsed) {
+      const e = new Error(`Request failed (${res.status})`);
+      e.status = res.status;
+      throw e;
+    }
+    return data;
+  }
+  return text;
 }
 
 /**
