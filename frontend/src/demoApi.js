@@ -351,17 +351,24 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     if (endsAt && new Date(endsAt) <= new Date(body.startsAt)) err(400, 'Event must end after it starts');
     if ([body.title, body.venue, body.city, body.bannerUrl || ''].some(v => v.trim().length > 255)) err(400, 'Title, venue, city and banner URL must be 255 characters or fewer');
     if (!Array.isArray(body.tiers) || body.tiers.length === 0) err(400, 'At least one ticket tier is required');
+    // Number() coercion invented values for non-numeric input the backend
+    // int fields reject as malformed: a blank or null price became a free
+    // tier (Number('') and Number(null) are 0), true became Rs. 1, and
+    // [5] became Rs. 5. Accept only a real number or a decimal-integer
+    // string; everything else is NaN and fails the range checks below.
+    const tierNum = (v) => typeof v === 'number' ? v
+      : typeof v === 'string' && /^[+-]?\d+$/.test(v.trim()) ? Number(v.trim()) : NaN;
     for (const t of body.tiers) {
       if (typeof t?.name !== 'string' || !t.name.trim()) err(400, 'Tier name is required');
       if (t.name.trim().length > 255) err(400, 'Tier name must be 255 characters or fewer');
       // Backend price/quantity are ints with price capped at Rs. 100,000,000
       // (price x 10 must not overflow amountNpr); fractional values the
       // backend rejects as malformed must not be stored here either.
-      if (!Number.isInteger(Number(t.priceNpr)) || Number(t.priceNpr) < 0 || Number(t.priceNpr) > 100000000) err(400, 'Tier price must be a whole number from 0 to 100000000');
+      if (!Number.isInteger(tierNum(t.priceNpr)) || tierNum(t.priceNpr) < 0 || tierNum(t.priceNpr) > 100000000) err(400, 'Tier price must be a whole number from 0 to 100000000');
       // Same 1,000,000 cap as the backend @Max: an uncapped quantity near
       // Integer.MAX_VALUE would overflow reserveSeats' int sum there, and
       // values past the int range are malformed input, not a huge venue.
-      if (!Number.isInteger(Number(t.quantity)) || Number(t.quantity) < 1 || Number(t.quantity) > 1000000) err(400, 'Tier quantity must be a whole number from 1 to 1000000');
+      if (!Number.isInteger(tierNum(t.quantity)) || tierNum(t.quantity) < 1 || tierNum(t.quantity) > 1000000) err(400, 'Tier quantity must be a whole number from 1 to 1000000');
     }
     const e = { id: ++db.seq, organizerEmail: u.email, title: body.title.trim(),
       description: body.description || '', venue: body.venue.trim(), city: body.city.trim(),
@@ -370,7 +377,7 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     db.events.push(e);
     for (const t of body.tiers) {
       db.tiers.push({ id: ++db.seq, eventId: e.id, name: t.name.trim(),
-        priceNpr: Number(t.priceNpr), quantityTotal: Number(t.quantity), quantitySold: 0 });
+        priceNpr: tierNum(t.priceNpr), quantityTotal: tierNum(t.quantity), quantitySold: 0 });
     }
     save(db);
     return eventDto(db, e);
