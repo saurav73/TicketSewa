@@ -328,9 +328,16 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     // every comparison against it is false, and the later toISOString()
     // threw a RangeError instead of returning that 400.
     if (typeof body.startsAt !== 'string' || Number.isNaN(Date.parse(body.startsAt))) err(400, 'A valid start date is required');
-    if (body.endsAt != null && (typeof body.endsAt !== 'string' || Number.isNaN(Date.parse(body.endsAt)))) err(400, 'End date is not a valid date');
+    // endsAt is optional, and the Organizer form sends '' (not null) when
+    // it is left blank, so a blank end date means "no end date" here just
+    // as an empty string deserializes to null for the backend's
+    // LocalDateTime; treating '' as an unparseable date made every demo
+    // event without an end date fail with a 400.
+    const endsAt = typeof body.endsAt === 'string' && body.endsAt.trim() ? body.endsAt : null;
+    if (body.endsAt != null && endsAt === null && typeof body.endsAt !== 'string') err(400, 'End date is not a valid date');
+    if (endsAt && Number.isNaN(Date.parse(endsAt))) err(400, 'End date is not a valid date');
     if (new Date(body.startsAt) < new Date()) err(400, 'Event must start in the future');
-    if (body.endsAt && new Date(body.endsAt) <= new Date(body.startsAt)) err(400, 'Event must end after it starts');
+    if (endsAt && new Date(endsAt) <= new Date(body.startsAt)) err(400, 'Event must end after it starts');
     if ([body.title, body.venue, body.city, body.bannerUrl || ''].some(v => v.trim().length > 255)) err(400, 'Title, venue, city and banner URL must be 255 characters or fewer');
     if (!Array.isArray(body.tiers) || body.tiers.length === 0) err(400, 'At least one ticket tier is required');
     for (const t of body.tiers) {
@@ -348,7 +355,7 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     const e = { id: ++db.seq, organizerEmail: u.email, title: body.title.trim(),
       description: body.description || '', venue: body.venue.trim(), city: body.city.trim(),
       startsAt: new Date(body.startsAt).toISOString(),
-      endsAt: body.endsAt ? new Date(body.endsAt).toISOString() : null, status: 'PUBLISHED' };
+      endsAt: endsAt ? new Date(endsAt).toISOString() : null, status: 'PUBLISHED' };
     db.events.push(e);
     for (const t of body.tiers) {
       db.tiers.push({ id: ++db.seq, eventId: e.id, name: t.name.trim(),
