@@ -199,7 +199,18 @@ function seed() {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const db = JSON.parse(raw);
+      // Parseable is not the same as usable: a stored value from an older
+      // shape, a partial write, or manual editing (null, {}, arrays
+      // replaced by strings, null rows) parsed fine and then crashed
+      // every call on db.events.filter / x.email with no way to recover
+      // short of clearing site data. Only trust the exact seeded shape.
+      const rows = (v) => Array.isArray(v) && v.every(x => x && typeof x === 'object');
+      if (db && typeof db === 'object' && Number.isFinite(db.seq)
+          && rows(db.users) && rows(db.events) && rows(db.tiers)
+          && rows(db.orders) && rows(db.tickets)) return db;
+    }
   } catch { /* corrupted -> reseed */ }
   const db = seed();
   localStorage.setItem(KEY, JSON.stringify(db));
