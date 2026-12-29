@@ -23,8 +23,14 @@ export default function MyTickets() {
       if (qr[t.id]) return;
       if (DEMO_MODE) {
         setQr(prev => ({ ...prev, [t.id]: 'loading' }));
-        const url = await demoQrDataUrl(t.code);
-        setQr(prev => ({ ...prev, [t.id]: url }));
+        try {
+          const url = await demoQrDataUrl(t.code);
+          setQr(prev => ({ ...prev, [t.id]: url }));
+        } catch {
+          // Same fallback as the backend QR fetch below: without this a
+          // failed demo QR stayed on 'Generating QR…' forever.
+          setQr(prev => ({ ...prev, [t.id]: 'failed' }));
+        }
       } else {
         try {
           const token = localStorage.getItem('ts_token');
