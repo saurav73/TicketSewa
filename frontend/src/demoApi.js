@@ -373,7 +373,10 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
     const e = { id: ++db.seq, organizerEmail: u.email, title: body.title.trim(),
       description: body.description || '', venue: body.venue.trim(), city: body.city.trim(),
       startsAt: new Date(body.startsAt).toISOString(),
-      endsAt: endsAt ? new Date(endsAt).toISOString() : null, status: 'PUBLISHED' };
+      endsAt: endsAt ? new Date(endsAt).toISOString() : null,
+      // Backend stores bannerUrl and returns it in EventDto; dropping it
+      // here meant a demo event created with a banner never showed one.
+      bannerUrl: body.bannerUrl ?? null, status: 'PUBLISHED' };
     db.events.push(e);
     for (const t of body.tiers) {
       db.tiers.push({ id: ++db.seq, eventId: e.id, name: t.name.trim(),
