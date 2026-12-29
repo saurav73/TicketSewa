@@ -109,8 +109,8 @@ export default function EventDetail() {
     <>
       {/* ---------- hero ---------- */}
       <section className="detail-hero bleed">
-        {event.image
-          ? <img className="detail-bg" src={event.image} alt={event.title} />
+        {event.image || event.bannerUrl
+          ? <img className="detail-bg" src={event.image || event.bannerUrl} alt={event.title} />
           : <div className="detail-bg" style={{ background: gradFor(event.id) }} />}
         <div className="hero-shade" />
         <div className="detail-hero-inner">

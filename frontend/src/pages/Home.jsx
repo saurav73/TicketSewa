@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, fmtNpr } from '../api';
 import EventCard, { dateBadge } from '../components/EventCard';
+import { gradFor } from '../art';
 
 const CATS = ['All', 'Music', 'Tech', 'Nightlife', 'Comedy', 'Food', 'Arts'];
 
@@ -93,11 +94,13 @@ export default function Home() {
           </div>
           <Link to={`/events/${featured.id}`} className="spot">
             <div className="spot-media">
-              <img src={featured.image} alt={featured.title} />
+              {featured.image || featured.bannerUrl
+                ? <img src={featured.image || featured.bannerUrl} alt={featured.title} />
+                : <div className="ev-grad" style={{ background: gradFor(featured.id) }} />}
               <span className="ev-date big"><b>{fb.day}</b><i>{fb.mon}</i></span>
             </div>
             <div className="spot-body">
-              <span className="ev-cat">{featured.category}</span>
+              {featured.category && <span className="ev-cat">{featured.category}</span>}
               <h3>{featured.title}</h3>
               <p className="spot-tag">{featured.tagline}</p>
               <p className="ev-meta">{featured.venue} · {featured.city} · {fb.full}</p>

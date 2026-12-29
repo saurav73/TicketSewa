@@ -48,8 +48,8 @@ export default function EventCard({ e }) {
   return (
     <Link to={`/events/${e.id}`} className="ev-card">
       <div className="ev-media">
-        {e.image
-          ? <img src={e.image} alt={e.title} loading="lazy" />
+        {e.image || e.bannerUrl
+          ? <img src={e.image || e.bannerUrl} alt={e.title} loading="lazy" />
           : <div className="ev-grad" style={{ background: gradFor(e.id) }} />}
         <span className="ev-date"><b>{b.day}</b><i>{b.mon}</i></span>
         {e.category && <span className="ev-cat">{e.category}</span>}
