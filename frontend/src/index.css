@@ -177,6 +177,7 @@ table.data th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-t
 .checkin-result { margin-top: 18px; padding: 20px 22px; border-radius: 14px; border: 1px solid var(--line); }
 .checkin-result.ADMITTED { background: rgba(96,187,70,.1); border-color: rgba(96,187,70,.4); }
 .checkin-result.ALREADY_USED { background: rgba(255,176,32,.08); border-color: rgba(255,176,32,.4); }
+.checkin-result.REFUNDED, .checkin-result.CANCELLED { background: rgba(255,107,94,.1); border-color: rgba(255,107,94,.4); }
 .checkin-result h3 { margin: 0 0 8px; font-size: 22px; }
 
 /* ---------- checkout ---------- */

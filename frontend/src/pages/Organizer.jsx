@@ -39,7 +39,8 @@ function CheckinBox() {
         <div className={`checkin-result ${result.status}`} role="status">
           <h3>{result.status === 'ADMITTED' ? 'Admitted'
             : result.status === 'ALREADY_USED' ? 'Already used'
-            : result.status === 'CANCELLED' ? 'Event cancelled' : 'Not valid'} — {result.code}</h3>
+            : result.status === 'CANCELLED' ? 'Event cancelled'
+            : result.status === 'REFUNDED' ? 'Refunded' : 'Not valid'} — {result.code}</h3>
           <p style={{ margin: 0 }}>{result.holderName} · {result.tierName} · {result.eventTitle}</p>
           <p className="muted" style={{ margin: '6px 0 0' }}>{result.message}</p>
         </div>
