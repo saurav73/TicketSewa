@@ -76,11 +76,11 @@ function CreateEvent({ onCreated }) {
   return (
     <form className="form" onSubmit={submit} style={{ maxWidth: 640 }}>
       {error && <div className="alert error" role="alert">{error}</div>}
-      <label>Title<input value={f.title} onChange={e => set('title', e.target.value)} required /></label>
+      <label>Title<input maxLength={255} value={f.title} onChange={e => set('title', e.target.value)} required /></label>
       <label>Description<textarea value={f.description} onChange={e => set('description', e.target.value)} /></label>
       <div className="row">
-        <label style={{ flex: 1 }}>Venue<input value={f.venue} onChange={e => set('venue', e.target.value)} required /></label>
-        <label style={{ flex: 1 }}>City<input value={f.city} onChange={e => set('city', e.target.value)} required /></label>
+        <label style={{ flex: 1 }}>Venue<input maxLength={255} value={f.venue} onChange={e => set('venue', e.target.value)} required /></label>
+        <label style={{ flex: 1 }}>City<input maxLength={255} value={f.city} onChange={e => set('city', e.target.value)} required /></label>
       </div>
       <div className="row">
         <label style={{ flex: 1 }}>Starts at<input type="datetime-local" value={f.startsAt} onChange={e => set('startsAt', e.target.value)} required /></label>
@@ -89,7 +89,7 @@ function CreateEvent({ onCreated }) {
       <h4>Ticket tiers</h4>
       {tiers.map((t, i) => (
         <div className="row" key={i}>
-          <input placeholder="Name" aria-label={`Tier ${i + 1} name`} required value={t.name} onChange={e => setTier(i, 'name', e.target.value)}
+          <input placeholder="Name" aria-label={`Tier ${i + 1} name`} maxLength={255} required value={t.name} onChange={e => setTier(i, 'name', e.target.value)}
             style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', flex: 2 }} />
           <input placeholder="Price (Rs)" aria-label={`Tier ${i + 1} price in rupees`} type="number" min="0" max="100000000" step="1" required value={t.priceNpr} onChange={e => setTier(i, 'priceNpr', e.target.value)}
             style={{ padding: 10, borderRadius: 8, border: '1px solid var(--line)', flex: 1 }} />
