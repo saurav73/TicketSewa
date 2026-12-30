@@ -82,7 +82,9 @@ export default function EventDetail() {
   const buy = async (tier) => {
     setError('');
     if (!user) { nav('/login'); return; }
-    const q = qty[tier.id] || 1;
+    // Live seat updates can shrink remaining below the picked quantity;
+    // never order more than is left (or the 10-per-order cap).
+    const q = Math.min(qty[tier.id] || 1, tier.remaining, 10);
     setBuying(true);
     try {
       const order = await api('/api/orders', {
@@ -202,7 +204,9 @@ export default function EventDetail() {
             <h3><span className="live-dot" />Get tickets</h3>
             <p className="muted sm">Live availability · prices in NPR</p>
             {error && <div className="alert error" role="alert">{error}</div>}
-            {tiers.map(t => (
+            {tiers.map(t => {
+              const q = Math.min(qty[t.id] || 0, t.remaining, 10);
+              return (
               <div className="tier2" key={t.id}>
                 <div className="tier2-top">
                   <div><b>{t.name}</b>
@@ -214,14 +218,15 @@ export default function EventDetail() {
                 </div>
                 {t.remaining > 0 && (
                   <div className="tier2-buy">
-                    <Stepper value={qty[t.id] || 0} max={Math.min(10, t.remaining)}
+                    <Stepper value={q} max={Math.min(10, t.remaining)}
                       onChange={v => setQty({ ...qty, [t.id]: v })} />
-                    <button className="btn sm" disabled={!(qty[t.id] > 0) || buying}
-                      onClick={() => buy(t)}>Buy {(qty[t.id] || 0) > 0 ? `· ${fmtNpr(t.priceNpr * (qty[t.id] || 0))}` : ''}</button>
+                    <button className="btn sm" disabled={!(q > 0) || buying}
+                      onClick={() => buy(t)}>Buy {q > 0 ? `· ${fmtNpr(t.priceNpr * q)}` : ''}</button>
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
             <ul className="trust">
               <li>✓ Secure payment via eSewa</li>
               <li>✓ Instant QR tickets</li>
