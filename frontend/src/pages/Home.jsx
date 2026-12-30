@@ -38,7 +38,10 @@ export default function Home() {
 
   const filtered = useMemo(() => events.filter(e =>
     (cat === 'All' || e.category === cat) &&
-    (!q.trim() || (e.title + ' ' + e.venue + ' ' + e.city + ' ' + (e.tags || []).join(' ')).toLowerCase().includes(q.trim().toLowerCase()))
+    // Search category and tagline too, so "comedy" or a tagline word
+    // finds the event; skip missing fields instead of matching "undefined".
+    (!q.trim() || [e.title, e.venue, e.city, e.category, e.tagline, ...(e.tags || [])]
+      .filter(Boolean).join(' ').toLowerCase().includes(q.trim().toLowerCase()))
   ), [events, cat, q]);
 
   const featured = events.find(e => e.featured) || events[0];
