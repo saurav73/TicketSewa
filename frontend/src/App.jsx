@@ -4,6 +4,7 @@
  * organizer) and wraps everything in AuthProvider; the navbar and outlet
  * render here.
  */
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth';
 import Home from './pages/Home';
@@ -49,6 +50,12 @@ function NotFound() {
 function Shell() {
   const loc = useLocation();
   const isHome = loc.pathname === '/';
+  // Start each page at the top; without this, following a footer link
+  // opened the next page scrolled halfway down. Hash links (#events)
+  // keep their anchor jump.
+  useEffect(() => {
+    if (!loc.hash) window.scrollTo(0, 0);
+  }, [loc.pathname, loc.hash]);
   return (
     <>
       <Nav />
