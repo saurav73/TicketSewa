@@ -123,7 +123,9 @@ export default function Checkout() {
           <p className="demo-note">Demo mode is on: "Demo pay" simulates the full eSewa round-trip
             without a wallet.</p>
         )}
-        <p className="demo-note">Your seats are held for 30 minutes while you pay.</p>
+        {order.status === 'PENDING' && (
+          <p className="demo-note">Your seats are held for 30 minutes while you pay.</p>
+        )}
       </div>
     </>
   );
