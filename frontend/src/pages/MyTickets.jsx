@@ -2,7 +2,7 @@
  * My tickets page: lists the signed-in user's tickets with scannable QR
  * codes for gate check-in.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, DEMO_MODE, apiBase, fmtDate } from '../api';
 import { demoQrDataUrl } from '../demoApi';
@@ -13,6 +13,7 @@ export default function MyTickets() {
   const [qr, setQr] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const blobUrls = useRef([]);
 
   useEffect(() => {
     api('/api/tickets/mine').then(setTickets).catch(e => setError(e.message)).finally(() => setLoading(false));
@@ -39,13 +40,19 @@ export default function MyTickets() {
           });
           if (!res.ok) throw new Error(`QR request failed (${res.status})`);
           const blob = await res.blob();
-          setQr(prev => ({ ...prev, [t.id]: URL.createObjectURL(blob) }));
+          const url = URL.createObjectURL(blob);
+          blobUrls.current.push(url);
+          setQr(prev => ({ ...prev, [t.id]: url }));
         } catch {
           setQr(prev => ({ ...prev, [t.id]: 'failed' }));
         }
       }
     });
   }, [tickets]);
+
+  // Blob URLs keep the QR image alive until revoked; release them when
+  // leaving the page instead of leaking one per ticket per visit.
+  useEffect(() => () => blobUrls.current.forEach(u => URL.revokeObjectURL(u)), []);
 
   if (loading) return <p className="muted">Loading tickets…</p>;
 
