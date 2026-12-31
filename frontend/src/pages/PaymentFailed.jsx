@@ -36,6 +36,7 @@ export default function PaymentFailed() {
   return (
     <>
       <h1>Payment didn't go through</h1>
+      {!done && <p className="muted" role="status">Releasing your held seats…</p>}
       {done && (releaseFailed
         ? <div className="alert error" role="alert">The payment was cancelled or failed and no money was taken. We could not confirm the seat release just now — any held seats are released automatically when the 30-minute hold expires.</div>
         : <div className="alert error" role="alert">The payment was cancelled or failed. Your held seats were released — no money was taken.</div>)}

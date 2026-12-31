@@ -32,7 +32,7 @@ export default function PaymentSuccess() {
   return (
     <>
       <h1>Payment</h1>
-      {state === 'verifying' && <p className="muted">Verifying payment with eSewa…</p>}
+      {state === 'verifying' && <p className="muted" role="status">Verifying payment with eSewa…</p>}
       {state === 'ok' && (
         <div className="alert ok" role="status">Payment verified and tickets issued! <Link to="/tickets" style={{ textDecoration: 'underline', fontWeight: 700 }}>View my tickets</Link></div>
       )}
