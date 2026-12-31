@@ -104,6 +104,11 @@ export default function EventDetail() {
     : <p className="muted">Loading…</p>;
 
   const b = dateBadge(event.startsAt);
+  // Mirror the backend sale window: cancelled events and events past
+  // their end (or start, when no end is set) reject new orders, so do
+  // not offer quantity pickers that can only fail at checkout.
+  const saleEndsAt = new Date(event.endsAt || event.startsAt);
+  const onSale = event.status === 'PUBLISHED' && saleEndsAt > new Date();
   const paragraphs = (event.description || '').split('\n\n');
   const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(event.venue + ' ' + event.city);
 
@@ -203,6 +208,11 @@ export default function EventDetail() {
           <div className="ticket-box">
             <h3><span className="live-dot" />Get tickets</h3>
             <p className="muted sm">Live availability · prices in NPR</p>
+            {!onSale && (
+              <div className="alert error" role="alert">
+                {event.status === 'CANCELLED' ? 'This event was cancelled.' : 'Ticket sales for this event have ended.'}
+              </div>
+            )}
             {error && <div className="alert error" role="alert">{error}</div>}
             {tiers.map(t => {
               const q = Math.min(qty[t.id] || 0, t.remaining, 10);
@@ -216,7 +226,7 @@ export default function EventDetail() {
                   </div>
                   <span className="price">{fmtNpr(t.priceNpr)}</span>
                 </div>
-                {t.remaining > 0 && (
+                {onSale && t.remaining > 0 && (
                   <div className="tier2-buy">
                     <Stepper value={q} max={Math.min(10, t.remaining)}
                       onChange={v => setQty({ ...qty, [t.id]: v })} />
