@@ -42,9 +42,11 @@ export function ClockIcon() {
  * @param {{e: object}} props - The event object with tiers, startsAt, venue, city and attending.
  */
 export default function EventCard({ e }) {
-  const from = Math.min(...e.tiers.map(t => t.priceNpr));
+  // An event with no tiers yet would price at Math.min() === Infinity
+  // and read as sold out (every() on an empty list is true).
+  const from = e.tiers.length ? Math.min(...e.tiers.map(t => t.priceNpr)) : null;
   const b = dateBadge(e.startsAt);
-  const soldOut = e.tiers.every(t => t.remaining === 0);
+  const soldOut = e.tiers.length > 0 && e.tiers.every(t => t.remaining === 0);
   return (
     <Link to={`/events/${e.id}`} className="ev-card">
       <div className="ev-media">
@@ -60,7 +62,7 @@ export default function EventCard({ e }) {
         <p className="ev-meta"><PinIcon /> {e.venue} · {e.city}</p>
         <p className="ev-meta"><ClockIcon /> {b.full}</p>
         <div className="ev-foot">
-          <span className="ev-from">From {fmtNpr(from)}</span>
+          <span className="ev-from">{from === null ? 'Tickets soon' : `From ${fmtNpr(from)}`}</span>
           {e.attending > 0 && <span className="ev-going">{e.attending.toLocaleString('en-IN')} going</span>}
         </div>
       </div>

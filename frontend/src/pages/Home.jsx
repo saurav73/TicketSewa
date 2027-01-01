@@ -46,7 +46,7 @@ export default function Home() {
 
   const featured = events.find(e => e.featured) || events[0];
   const fb = featured ? dateBadge(featured.startsAt) : null;
-  const fFrom = featured ? Math.min(...featured.tiers.map(t => t.priceNpr)) : 0;
+  const fFrom = featured && featured.tiers.length ? Math.min(...featured.tiers.map(t => t.priceNpr)) : null;
 
   return (
     <>
@@ -108,7 +108,7 @@ export default function Home() {
               <p className="spot-tag">{featured.tagline}</p>
               <p className="ev-meta">{featured.venue} · {featured.city} · {fb.full}</p>
               <div className="spot-foot">
-                <span className="ev-from big">From {fmtNpr(fFrom)}</span>
+                <span className="ev-from big">{fFrom === null ? 'Tickets soon' : `From ${fmtNpr(fFrom)}`}</span>
                 <span className="btn">Get tickets →</span>
               </div>
             </div>
