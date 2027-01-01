@@ -19,7 +19,7 @@ export default function Login() {
     if (busy) return;
     setBusy(true);
     setError('');
-    try { await login(email, password); nav('/'); }
+    try { await login(email.trim(), password); nav('/'); }
     catch (err) { setError(err.message); setBusy(false); }
   };
 
@@ -28,7 +28,7 @@ export default function Login() {
       <h1>Login</h1>
       <form className="form" onSubmit={submit}>
         {error && <div className="alert error" role="alert">{error}</div>}
-        <label>Email<input value={email} onChange={e => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
+        <label>Email<input maxLength={255} value={email} onChange={e => setEmail(e.target.value)} type="email" autoComplete="email" required /></label>
         <label>Password<input value={password} onChange={e => setPassword(e.target.value)} type="password" autoComplete="current-password" required /></label>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Logging in…' : 'Login'}</button>
       </form>
