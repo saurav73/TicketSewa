@@ -217,7 +217,7 @@ export default function Home() {
             <span>Verified organizers</span>
           </div>
         </div>
-        <div className="f-bottom">© 2026 TicketSewa · Made in Kathmandu</div>
+        <div className="f-bottom">© {new Date().getFullYear()} TicketSewa · Made in Kathmandu</div>
       </footer>
     </>
   );
