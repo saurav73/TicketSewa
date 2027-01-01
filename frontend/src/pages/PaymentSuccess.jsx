@@ -36,7 +36,12 @@ export default function PaymentSuccess() {
       {state === 'ok' && (
         <div className="alert ok" role="status">Payment verified and tickets issued! <Link to="/tickets" style={{ textDecoration: 'underline', fontWeight: 700 }}>View my tickets</Link></div>
       )}
-      {state === 'error' && <div className="alert error" role="alert">Verification failed: {error}</div>}
+      {state === 'error' && (
+        <>
+          <div className="alert error" role="alert">Verification failed: {error}</div>
+          <p className="muted">If money left your eSewa account, your tickets may still appear under <Link to="/tickets" style={{ textDecoration: 'underline' }}>My Tickets</Link>. Otherwise, <Link to="/" style={{ textDecoration: 'underline' }}>back to events</Link>.</p>
+        </>
+      )}
     </>
   );
 }
