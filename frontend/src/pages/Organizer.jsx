@@ -77,7 +77,7 @@ function CreateEvent({ onCreated }) {
     <form className="form" onSubmit={submit} style={{ maxWidth: 640 }}>
       {error && <div className="alert error" role="alert">{error}</div>}
       <label>Title<input maxLength={255} value={f.title} onChange={e => set('title', e.target.value)} required /></label>
-      <label>Description<textarea value={f.description} onChange={e => set('description', e.target.value)} /></label>
+      <label>Description<textarea maxLength={10000} value={f.description} onChange={e => set('description', e.target.value)} /></label>
       <div className="row">
         <label style={{ flex: 1 }}>Venue<input maxLength={255} value={f.venue} onChange={e => set('venue', e.target.value)} required /></label>
         <label style={{ flex: 1 }}>City<input maxLength={255} value={f.city} onChange={e => set('city', e.target.value)} required /></label>

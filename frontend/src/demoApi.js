@@ -334,6 +334,9 @@ export async function demoApi(path, { method = 'GET', body } = {}) {
         || typeof body?.city !== 'string' || !body.city.trim()) err(400, 'Title, venue and city are required');
     if ((body.description != null && typeof body.description !== 'string')
         || (body.bannerUrl != null && typeof body.bannerUrl !== 'string')) err(400, 'Description and banner URL must be text');
+    // Mirror the backend @Size(max = 10000) on description (a TEXT
+    // column): an overlong paste is a 400 there, not a stored event.
+    if (body.description && body.description.length > 10000) err(400, 'Description must be 10000 characters or fewer');
     // Backend startsAt is @NotNull LocalDateTime, so a missing or
     // unparseable date is a 400 there; here new Date(undefined) is NaN,
     // every comparison against it is false, and the later toISOString()

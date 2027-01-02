@@ -57,7 +57,9 @@ public class EventService {
                           @Min(1) @Max(1_000_000) int quantity) {}
   /** Request body for creating an event; at least one valid tier is required (nested tier fields are validated too). */
   public record CreateEventRequest(
-      @NotBlank @Size(max = 255) String title, String description,
+      // Description is a TEXT column (64KB): cap it well under that so an
+      // overlong paste is a clean 400 instead of a database insert error.
+      @NotBlank @Size(max = 255) String title, @Size(max = 10_000) String description,
       @NotBlank @Size(max = 255) String venue, @NotBlank @Size(max = 255) String city,
       @NotNull LocalDateTime startsAt, LocalDateTime endsAt,
       @Size(max = 255) String bannerUrl, @NotNull @Size(min = 1) @Valid List<TierInput> tiers) {}
