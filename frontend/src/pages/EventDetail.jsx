@@ -109,7 +109,9 @@ export default function EventDetail() {
   // not offer quantity pickers that can only fail at checkout.
   const saleEndsAt = new Date(event.endsAt || event.startsAt);
   const onSale = event.status === 'PUBLISHED' && saleEndsAt > new Date();
-  const paragraphs = (event.description || '').split('\n\n');
+  // Description is optional when creating an event, so a blank one (or
+  // stray blank lines in it) must not render an empty "About" section.
+  const paragraphs = (event.description || '').split('\n\n').filter(p => p.trim());
   const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(event.venue + ' ' + event.city);
 
   return (
@@ -139,10 +141,12 @@ export default function EventDetail() {
       <div className="detail-grid">
         {/* ---------- main column ---------- */}
         <div className="detail-main">
-          <section>
-            <h2 className="d-h">About this event</h2>
-            {paragraphs.map((p, i) => <p key={i} className="d-p">{p}</p>)}
-          </section>
+          {paragraphs.length > 0 && (
+            <section>
+              <h2 className="d-h">About this event</h2>
+              {paragraphs.map((p, i) => <p key={i} className="d-p">{p}</p>)}
+            </section>
+          )}
 
           {event.lineup && event.lineup.length > 0 && (
             <section>
