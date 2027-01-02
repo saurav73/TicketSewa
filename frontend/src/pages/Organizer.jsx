@@ -55,6 +55,14 @@ function CreateEvent({ onCreated }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // The backend rejects a start time in the past, but the picker let
+  // organizers choose one and only learn after submitting the whole
+  // form. Floor the picker at the next minute, in local time (a
+  // toISOString() value would be UTC and shift the floor by the offset).
+  const pad = (n) => String(n).padStart(2, '0');
+  const soon = new Date(Date.now() + 60_000);
+  const minStart = `${soon.getFullYear()}-${pad(soon.getMonth() + 1)}-${pad(soon.getDate())}T${pad(soon.getHours())}:${pad(soon.getMinutes())}`;
+
   const set = (k, v) => setF({ ...f, [k]: v });
   const setTier = (i, k, v) => setTiers(tiers.map((t, j) => j === i ? { ...t, [k]: v } : t));
 
@@ -83,7 +91,7 @@ function CreateEvent({ onCreated }) {
         <label style={{ flex: 1 }}>City<input maxLength={255} value={f.city} onChange={e => set('city', e.target.value)} required /></label>
       </div>
       <div className="row">
-        <label style={{ flex: 1 }}>Starts at<input type="datetime-local" value={f.startsAt} onChange={e => set('startsAt', e.target.value)} required /></label>
+        <label style={{ flex: 1 }}>Starts at<input type="datetime-local" min={minStart} value={f.startsAt} onChange={e => set('startsAt', e.target.value)} required /></label>
         <label style={{ flex: 1 }}>Ends at<input type="datetime-local" value={f.endsAt} min={f.startsAt || undefined} onChange={e => set('endsAt', e.target.value)} /></label>
       </div>
       <h4>Ticket tiers</h4>
