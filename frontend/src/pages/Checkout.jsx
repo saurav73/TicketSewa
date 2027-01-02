@@ -3,7 +3,7 @@
  * 30 minutes), plus one-click demo pay when running in demo mode.
  */
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { api, DEMO_MODE, fmtNpr } from '../api';
 
 /**
@@ -85,7 +85,12 @@ export default function Checkout() {
     }
   };
 
-  if (error && !order) return <div className="alert error" role="alert">{error}</div>;
+  if (error && !order) return (
+    <>
+      <div className="alert error" role="alert">{error}</div>
+      <p className="muted"><Link to="/" style={{ textDecoration: 'underline' }}>Browse events</Link></p>
+    </>
+  );
   if (!order) return <p className="muted">Loading order…</p>;
 
   return (
@@ -111,9 +116,9 @@ export default function Checkout() {
             )}
           </div>
         ) : order.status === 'PAID' ? (
-          <div className="alert ok" role="status">Paid! Your tickets are ready.</div>
+          <div className="alert ok" role="status">Paid! Your tickets are ready. <Link to="/tickets" style={{ textDecoration: 'underline', fontWeight: 700 }}>View my tickets</Link></div>
         ) : (
-          <div className="alert error" role="alert">This order is {order.status.toLowerCase()}. Seats were released.</div>
+          <div className="alert error" role="alert">This order is {order.status.toLowerCase()}. Seats were released. <Link to="/" style={{ textDecoration: 'underline', fontWeight: 700 }}>Browse events</Link></div>
         )}
         {DEMO_MODE && order.status === 'PENDING' && (
           <p className="demo-note">Live demo: this simulates the full eSewa round-trip
