@@ -31,7 +31,12 @@ export default function Home() {
 
   useEffect(() => {
     api('/api/events?size=24', { auth: false })
-      .then(p => setEvents(p.content || []))
+      // The list endpoint returns every PUBLISHED event, oldest first,
+      // and events stay PUBLISHED after they end — so without this an
+      // ended event headlines "On sale now" (and can even be the
+      // featured pick, since it sorts first). Keep only events whose
+      // sale window (endsAt, or startsAt when no end is set) is open.
+      .then(p => setEvents((p.content || []).filter(e => new Date(e.endsAt || e.startsAt) > new Date())))
       .catch(e => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
