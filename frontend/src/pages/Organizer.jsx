@@ -3,7 +3,7 @@
  * stats, and the manual QR check-in box for gate scanning.
  */
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { api, fmtNpr, fmtDate } from '../api';
 import { useAuth } from '../auth';
 
@@ -114,11 +114,20 @@ export default function Organizer() {
 
   const load = () => api('/api/organizer/events').then(e => { setEvents(e); setError(''); }).catch(err => setError(err.message));
   useEffect(() => {
-    if (!loading && !isOrganizer) nav('/');
+    // Logged-out visitors (e.g. from the home page's "Start selling"
+    // button) go to login instead of silently bouncing back home.
+    if (!loading && !user) nav('/login');
     if (isOrganizer) load();
-  }, [loading, isOrganizer]);
+  }, [loading, user, isOrganizer]);
 
-  if (loading || !isOrganizer) return <p className="muted">Loading…</p>;
+  if (loading || !user) return <p className="muted">Loading…</p>;
+  if (!isOrganizer) return (
+    <>
+      <h1>Organizer dashboard</h1>
+      <div className="alert error" role="alert">This account is set up for buying tickets, not organizing events.</div>
+      <p className="muted">To sell tickets, log out and sign up with an organizer account. Or <Link to="/" style={{ textDecoration: 'underline' }}>browse events</Link>.</p>
+    </>
+  );
 
   return (
     <>
